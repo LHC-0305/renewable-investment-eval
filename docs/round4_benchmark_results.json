@@ -1,0 +1,56 @@
+{
+  "data_label": "20,000 条合成常规现金流（非特定真实项目数据）；三正根现金流为代数精确构造",
+  "env": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "logical_cpus": 16,
+    "numpy": "2.4.6",
+    "measured_at": "2026-12-27T14:32:33+08:00",
+    "thread_env": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": null
+    },
+    "numba": "0.68.1"
+  },
+  "conv_20k": {
+    "n_samples": 20000,
+    "periods": 25,
+    "legacy_runs_s": [
+      1.7267366999876685,
+      1.5276696999790147,
+      1.5965141999768093
+    ],
+    "legacy_median_s": 1.5965141999768093,
+    "new_runs_s": [
+      0.32245869998587295,
+      0.39552459999686107,
+      0.3341655000112951
+    ],
+    "new_median_s": 0.3341655000112951,
+    "speedup": 4.7776152832139935,
+    "nan_mask_identical": true,
+    "max_root_abs_diff": 4.548583731889266e-13
+  },
+  "triple_root_guard": {
+    "family_size": 400,
+    "scalar_rejected_count": 196,
+    "legacy_vs_scalar_mismatch": 196,
+    "legacy_mismatch_pct": 49.0,
+    "new_vs_scalar_mismatch": 0,
+    "classic_stream": [
+      -80.0,
+      660.0,
+      -1500.0,
+      1000.0
+    ],
+    "classic_npv_at_25_100_400_pct": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "classic_scalar_irr": null,
+    "classic_legacy_vec_irr": 3.999999999999999,
+    "classic_new_vec_is_nan": true
+  }
+}

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+      PYTHONDONTWRITEBYTECODE: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install system fonts and dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Ruff lint & format check
+        run: |
+          ruff check renew_eval app.py run_app.py scripts examples tests
+          ruff format --check renew_eval app.py run_app.py scripts examples tests
+      - name: Unit and UI tests
+        run: pytest -q
+      - name: Examples and benchmark consistency
+        run: |
+          python examples/01_basic_evaluation.py
+          python examples/02_financing_and_montecarlo.py
+          python scripts/export_readme_figures.py --check
+          python scripts/export_round4_benchmark.py --check
+      - name: Streamlit server smoke check
+        run: python scripts/smoke_streamlit.py --port 8517

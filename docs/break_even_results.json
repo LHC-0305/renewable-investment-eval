@@ -1,0 +1,682 @@
+{
+  "round": 3,
+  "feature": "break_even_and_safety_margin",
+  "data_badge": "示例测算参数（演示参数，非特定项目可研或银行报价）",
+  "pv": {
+    "config_snapshot": {
+      "life_years": 25.0,
+      "discount_rate": 0.06,
+      "capacity_mw": 50.0,
+      "full_load_hours": 1250.0,
+      "tariff_yuan_per_kwh": 0.32,
+      "unit_capex_yuan_per_w": 3.2,
+      "om_yuan_per_kw_year": 40.0,
+      "debt_ratio": 0.7
+    },
+    "base_metrics": {
+      "project_npv_wan": 5887.756201888313,
+      "equity_npv_wan": 4481.304816021945,
+      "levelized_cost_yuan_per_kwh": 0.24292386517431885
+    },
+    "table": [
+      {
+        "field": "full_load_hours",
+        "label": "首年等效利用小时",
+        "unit": "h",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 948.9213483371832,
+        "base_value": 1250.0,
+        "base_target": 5887.756201888313,
+        "safety_margin_rel_pct": 24.086292133025346,
+        "direction_note": "正向参数（电价/小时/循环等）：数值跌向临界值以下则目标指标转负",
+        "f_at_root": -4.190951585769653e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 50.0,
+        "search_hi": 3000.0,
+        "reason": ""
+      },
+      {
+        "field": "tariff_yuan_per_kwh",
+        "label": "光伏上网电价",
+        "unit": "元/kWh",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 0.24292386517431888,
+        "base_value": 0.32,
+        "base_target": 5887.756201888313,
+        "safety_margin_rel_pct": 24.08629213302535,
+        "direction_note": "正向参数（电价/小时/循环等）：数值跌向临界值以下则目标指标转负",
+        "f_at_root": -4.190951585769653e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.0,
+        "search_hi": 1.5,
+        "reason": ""
+      },
+      {
+        "field": "unit_capex_yuan_per_w",
+        "label": "光伏单位造价",
+        "unit": "元/W",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 4.377551240377661,
+        "base_value": 3.2,
+        "base_target": 5887.756201888313,
+        "safety_margin_rel_pct": 36.79847626180191,
+        "direction_note": "成本型参数（造价/运维/充电价等）：数值涨向临界值以上则目标指标转负",
+        "f_at_root": 9.313225746154785e-12,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.5,
+        "search_hi": 12.0,
+        "reason": ""
+      },
+      {
+        "field": "om_yuan_per_kw_year",
+        "label": "年运维费单价",
+        "unit": "元/(kW·年)",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 132.1159690615372,
+        "base_value": 40.0,
+        "base_target": 5887.756201888313,
+        "safety_margin_rel_pct": 230.28992265384304,
+        "direction_note": "成本型参数（造价/运维/充电价等）：数值涨向临界值以上则目标指标转负",
+        "f_at_root": -2.9336661100387573e-12,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.0,
+        "search_hi": 300.0,
+        "reason": ""
+      }
+    ],
+    "analytic_price_reference": {
+      "field": "tariff_yuan_per_kwh",
+      "base_price_yuan_per_kwh": 0.32,
+      "base_project_npv_wan": 5887.756201888313,
+      "k_manual_wan_per_yuan_kwh": 76388.83572981873,
+      "k_secant_wan_per_yuan_kwh": 76388.83572981885,
+      "slope_rel_diff": 1.5239834553662606e-15,
+      "p_star_closed_form": 0.2429238651743189,
+      "p_star_secant": 0.24292386517431905,
+      "npv_at_p_star_closed_form_wan": 1.0710209608078003e-12
+    },
+    "curve_tariff": [
+      {
+        "param_value": 0.2082396045027624,
+        "target_value": -2649.490290849739
+      },
+      {
+        "param_value": 0.21312109304172222,
+        "target_value": -2276.5990647301496
+      },
+      {
+        "param_value": 0.218002581580682,
+        "target_value": -1903.7078386105534
+      },
+      {
+        "param_value": 0.22288407011964181,
+        "target_value": -1530.8166124909646
+      },
+      {
+        "param_value": 0.22776555865860162,
+        "target_value": -1157.9253863713693
+      },
+      {
+        "param_value": 0.23264704719756144,
+        "target_value": -785.0341602517741
+      },
+      {
+        "param_value": 0.23752853573652122,
+        "target_value": -412.1429341321832
+      },
+      {
+        "param_value": 0.24241002427548103,
+        "target_value": -39.25170801258935
+      },
+      {
+        "param_value": 0.24729151281444084,
+        "target_value": 333.639518107006
+      },
+      {
+        "param_value": 0.25217300135340065,
+        "target_value": 706.5307442265984
+      },
+      {
+        "param_value": 0.25705448989236046,
+        "target_value": 1079.4219703461952
+      },
+      {
+        "param_value": 0.2619359784313202,
+        "target_value": 1452.313196465783
+      },
+      {
+        "param_value": 0.26681746697028,
+        "target_value": 1825.2044225853751
+      },
+      {
+        "param_value": 0.27169895550923984,
+        "target_value": 2198.095648704971
+      },
+      {
+        "param_value": 0.27658044404819965,
+        "target_value": 2570.9868748245617
+      },
+      {
+        "param_value": 0.28146193258715946,
+        "target_value": 2943.8781009441586
+      },
+      {
+        "param_value": 0.28634342112611927,
+        "target_value": 3316.769327063751
+      },
+      {
+        "param_value": 0.2912249096650791,
+        "target_value": 3689.6605531833434
+      },
+      {
+        "param_value": 0.29610639820403883,
+        "target_value": 4062.5517793029376
+      },
+      {
+        "param_value": 0.30098788674299864,
+        "target_value": 4435.443005422529
+      },
+      {
+        "param_value": 0.30586937528195846,
+        "target_value": 4808.334231542121
+      },
+      {
+        "param_value": 0.31075086382091827,
+        "target_value": 5181.225457661716
+      },
+      {
+        "param_value": 0.3156323523598781,
+        "target_value": 5554.116683781313
+      },
+      {
+        "param_value": 0.3205138408988379,
+        "target_value": 5927.007909900903
+      },
+      {
+        "param_value": 0.3253953294377977,
+        "target_value": 6299.899136020499
+      },
+      {
+        "param_value": 0.33027681797675745,
+        "target_value": 6672.790362140087
+      },
+      {
+        "param_value": 0.3351583065157173,
+        "target_value": 7045.681588259685
+      },
+      {
+        "param_value": 0.3400397950546771,
+        "target_value": 7418.572814379275
+      },
+      {
+        "param_value": 0.3449212835936369,
+        "target_value": 7791.464040498866
+      },
+      {
+        "param_value": 0.3498027721325967,
+        "target_value": 8164.355266618462
+      },
+      {
+        "param_value": 0.3546842606715565,
+        "target_value": 8537.24649273806
+      }
+    ],
+    "curve_hours": [
+      {
+        "param_value": 813.4359550889156,
+        "target_value": -2649.490290849738
+      },
+      {
+        "param_value": 832.5042696942273,
+        "target_value": -2276.5990647301496
+      },
+      {
+        "param_value": 851.5725842995391,
+        "target_value": -1903.7078386105518
+      },
+      {
+        "param_value": 870.6408989048508,
+        "target_value": -1530.8166124909653
+      },
+      {
+        "param_value": 889.7092135101626,
+        "target_value": -1157.9253863713664
+      },
+      {
+        "param_value": 908.7775281154743,
+        "target_value": -785.0341602517742
+      },
+      {
+        "param_value": 927.8458427207861,
+        "target_value": -412.14293413217865
+      },
+      {
+        "param_value": 946.9141573260978,
+        "target_value": -39.251708012587855
+      },
+      {
+        "param_value": 965.9824719314095,
+        "target_value": 333.63951810700905
+      },
+      {
+        "param_value": 985.0507865367213,
+        "target_value": 706.5307442265984
+      },
+      {
+        "param_value": 1004.1191011420331,
+        "target_value": 1079.4219703461952
+      },
+      {
+        "param_value": 1023.1874157473447,
+        "target_value": 1452.3131964657875
+      },
+      {
+        "param_value": 1042.2557303526564,
+        "target_value": 1825.2044225853767
+      },
+      {
+        "param_value": 1061.3240449579682,
+        "target_value": 2198.0956487049752
+      },
+      {
+        "param_value": 1080.39235956328,
+        "target_value": 2570.9868748245704
+      },
+      {
+        "param_value": 1099.4606741685916,
+        "target_value": 2943.8781009441586
+      },
+      {
+        "param_value": 1118.5289887739034,
+        "target_value": 3316.769327063755
+      },
+      {
+        "param_value": 1137.5973033792152,
+        "target_value": 3689.6605531833434
+      },
+      {
+        "param_value": 1156.6656179845268,
+        "target_value": 4062.55177930294
+      },
+      {
+        "param_value": 1175.7339325898386,
+        "target_value": 4435.443005422532
+      },
+      {
+        "param_value": 1194.8022471951504,
+        "target_value": 4808.33423154213
+      },
+      {
+        "param_value": 1213.870561800462,
+        "target_value": 5181.225457661715
+      },
+      {
+        "param_value": 1232.9388764057737,
+        "target_value": 5554.116683781313
+      },
+      {
+        "param_value": 1252.0071910110855,
+        "target_value": 5927.007909900904
+      },
+      {
+        "param_value": 1271.0755056163973,
+        "target_value": 6299.8991360205
+      },
+      {
+        "param_value": 1290.1438202217091,
+        "target_value": 6672.7903621400965
+      },
+      {
+        "param_value": 1309.2121348270207,
+        "target_value": 7045.681588259684
+      },
+      {
+        "param_value": 1328.2804494323325,
+        "target_value": 7418.572814379278
+      },
+      {
+        "param_value": 1347.3487640376443,
+        "target_value": 7791.464040498877
+      },
+      {
+        "param_value": 1366.4170786429559,
+        "target_value": 8164.355266618459
+      },
+      {
+        "param_value": 1385.4853932482677,
+        "target_value": 8537.246492738064
+      }
+    ],
+    "tornado": [
+      {
+        "field": "degradation_rate",
+        "label": "年发电量衰减率",
+        "low_range_text": "0.40%",
+        "high_range_text": "0.60%",
+        "base_value": 0.005,
+        "low_value": 0.004,
+        "high_value": 0.006,
+        "base_target": 5887.756201888313,
+        "low_target": 6106.3410959975545,
+        "high_target": 5672.019891850717,
+        "low_delta": 218.58489410924176,
+        "high_delta": -215.736310037596,
+        "impact_span": 434.3212041468378
+      },
+      {
+        "field": "om_yuan_per_kw_year",
+        "label": "年运维费单价",
+        "low_range_text": "32.0 元/(kW·年)",
+        "high_range_text": "48.0 元/(kW·年)",
+        "base_value": 40.0,
+        "low_value": 32.0,
+        "high_value": 48.0,
+        "base_target": 5887.756201888313,
+        "low_target": 6399.090448219055,
+        "high_target": 5376.421955557578,
+        "low_delta": 511.33424633074264,
+        "high_delta": -511.33424633073446,
+        "impact_span": 1022.6684926614771
+      },
+      {
+        "field": "discount_rate",
+        "label": "全投资折现率",
+        "low_range_text": "5.00%",
+        "high_range_text": "7.00%",
+        "base_value": 0.06,
+        "low_value": 0.049999999999999996,
+        "high_value": 0.07,
+        "base_target": 5887.756201888313,
+        "low_target": 8071.317159858159,
+        "high_target": 4001.3272535015894,
+        "low_delta": 2183.5609579698466,
+        "high_delta": -1886.4289483867233,
+        "impact_span": 4069.98990635657
+      },
+      {
+        "field": "unit_capex_yuan_per_w",
+        "label": "光伏单位造价",
+        "low_range_text": "2.560 元/W",
+        "high_range_text": "3.840 元/W",
+        "base_value": 3.2,
+        "low_value": 2.5600000000000005,
+        "high_value": 3.84,
+        "base_target": 5887.756201888313,
+        "low_target": 9087.75620188831,
+        "high_target": 2687.756201888314,
+        "low_delta": 3199.999999999998,
+        "high_delta": -3199.9999999999986,
+        "impact_span": 6399.999999999996
+      },
+      {
+        "field": "tariff_yuan_per_kwh",
+        "label": "光伏上网电价",
+        "low_range_text": "0.256 元/kWh",
+        "high_range_text": "0.384 元/kWh",
+        "base_value": 0.32,
+        "low_value": 0.256,
+        "high_value": 0.384,
+        "base_target": 5887.756201888313,
+        "low_target": 998.8707151799154,
+        "high_target": 10776.641688596714,
+        "low_delta": -4888.885486708397,
+        "high_delta": 4888.885486708401,
+        "impact_span": 9777.770973416798
+      },
+      {
+        "field": "full_load_hours",
+        "label": "首年等效利用小时",
+        "low_range_text": "1000 h",
+        "high_range_text": "1500 h",
+        "base_value": 1250.0,
+        "low_value": 1000.0,
+        "high_value": 1500.0,
+        "base_target": 5887.756201888313,
+        "low_target": 998.8707151799154,
+        "high_target": 10776.641688596714,
+        "low_delta": -4888.885486708397,
+        "high_delta": 4888.885486708401,
+        "impact_span": 9777.770973416798
+      }
+    ],
+    "heatmap_capex_rows": [
+      2.4,
+      2.7,
+      3.0,
+      3.2,
+      3.5,
+      3.8,
+      4.2
+    ],
+    "heatmap_tariff_cols": [
+      0.2,
+      0.23,
+      0.26,
+      0.29,
+      0.32,
+      0.35,
+      0.38
+    ],
+    "heatmap_npv_values": [
+      [
+        721.0959143100687,
+        3012.760986204627,
+        5304.426058099191,
+        7596.091129993753,
+        9887.756201888315,
+        12179.421273782873,
+        14471.086345677439
+      ],
+      [
+        -778.9040856899321,
+        1512.7609862046272,
+        3804.426058099191,
+        6096.091129993753,
+        8387.756201888315,
+        10679.421273782873,
+        12971.086345677439
+      ],
+      [
+        -2278.9040856899323,
+        12.760986204630184,
+        2304.426058099194,
+        4596.091129993756,
+        6887.756201888314,
+        9179.421273782873,
+        11471.086345677439
+      ],
+      [
+        -3278.904085689932,
+        -987.2390137953698,
+        1304.426058099194,
+        3596.091129993756,
+        5887.756201888313,
+        8179.421273782872,
+        10471.086345677439
+      ],
+      [
+        -4778.904085689932,
+        -2487.23901379537,
+        -195.57394190080595,
+        2096.0911299937566,
+        4387.756201888313,
+        6679.421273782872,
+        8971.086345677439
+      ],
+      [
+        -6278.904085689932,
+        -3987.23901379537,
+        -1695.5739419008062,
+        596.0911299937563,
+        2887.756201888314,
+        5179.421273782872,
+        7471.086345677439
+      ],
+      [
+        -8278.904085689932,
+        -5987.23901379537,
+        -3695.573941900806,
+        -1403.9088700062434,
+        887.7562018883143,
+        3179.421273782871,
+        5471.08634567744
+      ]
+    ],
+    "no_root_boundary_demo": {
+      "field": "unit_capex_yuan_per_w",
+      "label": "光伏单位造价",
+      "unit": "元/W",
+      "target_metric": "project_npv_wan",
+      "target_label": "全投资 NPV",
+      "target_unit": "万元",
+      "found": false,
+      "value": null,
+      "base_value": 3.2,
+      "base_target": 5887.756201888313,
+      "safety_margin_rel_pct": null,
+      "direction_note": "",
+      "f_at_root": null,
+      "n_evaluations": 35,
+      "iterations": 0,
+      "search_lo": 8.0,
+      "search_hi": 12.0,
+      "reason": "在搜索区间 [8, 12] 内 全投资 NPV 未检测到 NPV=0 变号根（区间端点目标值分别为 -18,112.24 与 -38,112.24，整体呈非正）"
+    },
+    "equity_tariff_break_even": {
+      "field": "tariff_yuan_per_kwh",
+      "label": "光伏上网电价",
+      "unit": "元/kWh",
+      "target_metric": "equity_npv_wan",
+      "target_label": "资本金 NPV",
+      "target_unit": "万元",
+      "found": true,
+      "value": 0.25004230800954036,
+      "base_value": 0.32,
+      "base_target": 4481.304816021945,
+      "safety_margin_rel_pct": 21.86177874701864,
+      "direction_note": "正向参数（电价/小时/循环等）：数值跌向临界值以下则目标指标转负",
+      "f_at_root": 3.4924596548080445e-13,
+      "n_evaluations": 3,
+      "iterations": 1,
+      "search_lo": 0.0,
+      "search_hi": 1.5,
+      "reason": ""
+    }
+  },
+  "bess": {
+    "base_metrics": {
+      "project_npv_wan": 611.0996999657341,
+      "equity_npv_wan": 590.0661741920542,
+      "levelized_cost_yuan_per_kwh": 0.9148116551909601
+    },
+    "table": [
+      {
+        "field": "discharge_price_yuan_per_kwh",
+        "label": "放电收益单价",
+        "unit": "元/kWh",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 0.9148116551909601,
+        "base_value": 1.05,
+        "base_target": 611.0996999657341,
+        "safety_margin_rel_pct": 12.875080458003804,
+        "direction_note": "正向参数（电价/小时/循环等）：数值跌向临界值以下则目标指标转负",
+        "f_at_root": 9.313225746154785e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.0,
+        "search_hi": 3.0,
+        "reason": ""
+      },
+      {
+        "field": "cycles_per_day",
+        "label": "日等效循环次数",
+        "unit": "次/天",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 0.8093497701410973,
+        "base_value": 1.0,
+        "base_target": 611.0996999657341,
+        "safety_margin_rel_pct": 19.065022985890266,
+        "direction_note": "正向参数（电价/小时/循环等）：数值跌向临界值以下则目标指标转负",
+        "f_at_root": -1.862645149230957e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.1,
+        "search_hi": 4.0,
+        "reason": ""
+      },
+      {
+        "field": "unit_capex_yuan_per_wh",
+        "label": "储能单位造价",
+        "unit": "元/Wh",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 1.505549849982867,
+        "base_value": 1.2,
+        "base_target": 611.0996999657341,
+        "safety_margin_rel_pct": 25.462487498572255,
+        "direction_note": "成本型参数（造价/运维/充电价等）：数值涨向临界值以上则目标指标转负",
+        "f_at_root": 7.450580596923828e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.2,
+        "search_hi": 4.0,
+        "reason": ""
+      },
+      {
+        "field": "charge_price_yuan_per_kwh",
+        "label": "充电购电价",
+        "unit": "元/kWh",
+        "target_metric": "project_npv_wan",
+        "target_label": "全投资 NPV",
+        "target_unit": "万元",
+        "found": true,
+        "break_even_value": 0.41896574343195525,
+        "base_value": 0.3,
+        "base_target": 611.0996999657341,
+        "safety_margin_rel_pct": 39.65524781065176,
+        "direction_note": "成本型参数（造价/运维/充电价等）：数值涨向临界值以上则目标指标转负",
+        "f_at_root": -1.862645149230957e-13,
+        "n_evaluations": 3,
+        "iterations": 1,
+        "search_lo": 0.0,
+        "search_hi": 2.5,
+        "reason": ""
+      }
+    ]
+  },
+  "check_strings": [
+    "光伏标准基准全投资 NPV=0 临界上网电价 0.242924 元/kWh（基线 0.32，电价安全边际 24.09%，恰等于 LCOE 0.242924 元/kWh）",
+    "光伏首年利用小时临界值 948.92 h（基线 1250 h，安全边际 24.09%）、临界造价 4.3776 元/W（基线 3.20，造价可承受上浮 36.80%）",
+    "电价折现桥手算斜率 76388.8357 万元/(元/kWh) 与两点割线斜率相对偏差 1.52e-15，闭式临界电价 0.242924 元/kWh 代入重算 NPV 残差 1.07e-12 万元",
+    "光伏资本金 NPV=0 临界上网电价 0.250042 元/kWh（高于全投资临界电价，体现债务杠杆对财务保本的要求）",
+    "储能基准临界放电电价 0.9148 元/kWh（基线 1.05，安全边际 12.88%）",
+    "无根区间诚实返回：造价搜索 [8.0, 12.0] 元/W 内 found=False",
+    "docs/images/07_break_even_curve_and_safety_margin.png",
+    "docs/images/08_break_even_heatmap_and_tornado.png"
+  ],
+  "section_md": "<!-- BREAK_EVEN_SECTION_START -->\n## 盈亏平衡临界值（NPV=0 求根）与保本安全边际（第三轮硬核增量）\n\n> **参数口径**：示例测算参数（演示参数，非特定项目可研或银行报价）。本节全投资口径为税前 `evaluate(cfg)` 的 `project_npv_wan`（与第 1–4 节税前口径一致，另单列资本金临界值对照），核心代码位于 `renew_eval/sensitivity.py`（只追加函数、不改原函数；求根用纯 Python Illinois 割线二分混合算法，**不依赖 SciPy**），单一事实源为 `docs/break_even_results.json`。\n\n### 方法与严格对账公式\n\n- **数值求根**：先在物理合法搜索区间端点求值（区间须满足 `ProjectEvalConfig` 全部校验边界）；端点异号则直接用 Illinois 改进试位法夹逼求根（保留符号夹逼不变式、同侧连续替换时对 f 值折半加速，超参数边界抛 `ValueError` 时自动内缩或跳过），否则做 33 点粗网格寻找离基线最近的异号区间。收敛阈值 `|f(x*)| ≤ 1e-7` 万元（即 **0.001 元**）。若区间内无极值根（整体恒正或恒负），**返回 `found=False` 与原因说明，绝不硬凑一个假临界值**。\n- **安全边际方向自动判别**：用端点函数值斜率正负自动区分收入型参数（电价/利用小时/循环次数：跌破临界值亏损，安全边际 `(base−root)/base`）与成本型参数（造价/运维/充电价：涨破临界值亏损，安全边际 `(root−base)/base`），按安全边际从小到大排序，最脆弱参数排第一。\n- **光伏电价—发电量折现解析对账桥**：税前全投资 NPV 对上网电价 `P` 严格线性，由年度现金流表手算斜率 `k = Σ_t (energy_out_kwh_t · DF_t) / 1e4`（万元/(元/kWh)），闭式临界电价 `P* = P0 − NPV₀ / k`。\n\n### 光伏标准基准（PV）保本临界值实测表\n\n| 参数（单位） | 基线值 | NPV=0 临界值 | 安全边际（可承受不利变动） | 根处 NPV 残差（万元） |\n| --- | ---: | ---: | ---: | ---: |\n| 首年等效利用小时（h） | 1250.0000 | 948.921348 | 24.09% | -4.19e-13 |\n| 光伏上网电价（元/kWh） | 0.3200 | 0.242924 | 24.09% | -4.19e-13 |\n| 光伏单位造价（元/W） | 3.2000 | 4.377551 | 36.80% | 9.31e-12 |\n| 年运维费单价（元/(kW·年)） | 40.0000 | 132.115969 | 230.29% | -2.93e-12 |\n\n- **交叉验证亮点**：光伏临界上网电价与基准 LCOE（0.242924 元/kWh）数值一致（全投资无杠杆税前口径下 NPV=0 当且仅当电价等于折现口径 LCOE，实测差 `<1e-12`）。\n\n### 储能基准（BESS）与资本金口径对照\n\n| 储能参数（单位） | 基线值 | NPV=0 临界值 | 安全边际 |\n| --- | ---: | ---: | ---: |\n| 放电收益单价（元/kWh） | 1.0500 | 0.914812 | 12.88% |\n| 日等效循环次数（次/天） | 1.0000 | 0.809350 | 19.07% |\n| 储能单位造价（元/Wh） | 1.2000 | 1.505550 | 25.46% |\n| 充电购电价（元/kWh） | 0.3000 | 0.418966 | 39.66% |\n\n![临界电价曲线与安全边际](docs/images/07_break_even_curve_and_safety_margin.png)\n\n![二维临界等高线与跨资产安全边际](docs/images/08_break_even_heatmap_and_tornado.png)\n\n### 复现命令与已知边界\n\n```bash\npython scripts/export_break_even.py          # 实跑生成 JSON + 07/08 PNG + 更新 README 本节\npython scripts/export_break_even.py --check  # 纯标准库离线核验（含临界电价与 LCOE 一致性、对账残差）\npytest tests/test_round3_break_even.py -q    # 新增单元测试与界面 AppTest\n```\n\n**已知边界**：① 盈亏平衡求根基于 `evaluate(cfg)` 其他参数固定不变（ceteris paribus），不考虑多参数联动恶化；② `debt_ratio` 不影响税前全投资 `project_npv_wan` 故不纳入全投资临界值参数，资本金 NPV 另算；③ 若搜索区间无根函数返回 `found=False`，界面会明确提示当前区间恒正或恒负；④ 本节税前口径未含所得税与税收优惠，税后口径的临界值可在第 5 页签税后模块基础上另行扩展。\n\n**同源校验串**：\n- 光伏标准基准全投资 NPV=0 临界上网电价 0.242924 元/kWh（基线 0.32，电价安全边际 24.09%，恰等于 LCOE 0.242924 元/kWh）\n- 光伏首年利用小时临界值 948.92 h（基线 1250 h，安全边际 24.09%）、临界造价 4.3776 元/W（基线 3.20，造价可承受上浮 36.80%）\n- 电价折现桥手算斜率 76388.8357 万元/(元/kWh) 与两点割线斜率相对偏差 1.52e-15，闭式临界电价 0.242924 元/kWh 代入重算 NPV 残差 1.07e-12 万元\n- 光伏资本金 NPV=0 临界上网电价 0.250042 元/kWh（高于全投资临界电价，体现债务杠杆对财务保本的要求）\n- 储能基准临界放电电价 0.9148 元/kWh（基线 1.05，安全边际 12.88%）\n- 无根区间诚实返回：造价搜索 [8.0, 12.0] 元/W 内 found=False\n<!-- BREAK_EVEN_SECTION_END -->"
+}
