@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renewable-investment-eval"
-version = "1.0.0"
+version = "0.1"
 description = "新能源项目投资评价模型：全投资/资本金双口径现金流、LCOE/LCOS、融资还本付息、DSCR、敏感性与蒙特卡洛风险分析"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -246,7 +246,7 @@ def _cached_exports(
     html_bytes = build_html_report(res, tor, mc_res, project_title=project_title)
     payload = {
         "数据声明": f"{DEMO_PARAM_BADGE}；{FINANCE_BADGE}；所得税前测算口径",
-        "模型版本": "1.0.0",
+        "模型版本": "0.1",
         "输入参数": asdict(cfg),
         "核心评价指标": res.metrics,
         "蒙特卡洛参数": asdict(mc_cfg),

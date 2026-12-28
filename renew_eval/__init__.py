@@ -19,7 +19,7 @@ from .config import (
 from .metrics import EvalResult, evaluate, irr_bisect, irr_vectorized, lcoe, lcos, npv, payback_period
 from .montecarlo import MonteCarloResult, run_monte_carlo
 
-__version__ = "1.0.0"
+__version__ = "0.1"
 
 __all__ = [
     "__version__",
