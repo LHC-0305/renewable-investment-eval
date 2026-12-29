@@ -1,0 +1,95 @@
+{
+  "slug": "renewable-investment-eval",
+  "project_version": "0.1",
+  "verified_on": "2026-12-29",
+  "demo_data_notice": "首屏基准（光伏·标准集中式）的电价、投资、利用小时与运维等均为演示参数（非某真实电站结算数据）；首屏指标为税前全投资口径，与后文税后/融资扩展模块口径分开标识。",
+  "sources": [
+    {
+      "id": "base_pre_tax_demo_metrics",
+      "name": "首屏默认基准：光伏·标准集中式（税前全投资口径，演示参数）",
+      "metric_or_scope": "基准 CAPEX 16000 万元、首年电费收入 2000 万元、运维 200 万元、全投资 NPV 5887.76 万元、IRR 9.73%",
+      "value": 5887.76,
+      "unit": "万元（税前全投资 NPV）",
+      "source_org": "本仓基准引擎实跑结果（docs/benchmark_results.json）",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "version_or_date": "v0.1 当前基准快照",
+      "license": "MIT License（模型演示参数计算结果，非收益承诺）",
+      "download_method": "运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "直接读取基准 JSON raw.presets[0].metrics：首年 CFADS = 收入2000 − 运维200 − 充电成本0 = 1800 万元；项目税前全投资 NPV=58,877,562.018883 元（5887.76 万元），税前全投资 IRR=9.733138%。首屏口径为税前全投资口径。",
+      "model_values": {
+        "capex_wan": 16000.0,
+        "project_npv_wan": 5887.756201888313,
+        "project_irr": 0.09733138271212738,
+        "year1_revenue_wan": 2000.0,
+        "year1_om_wan": 200.0,
+        "year1_cfads_wan": 1800.0
+      }
+    },
+    {
+      "id": "after_tax_vs_pre_tax_boundary",
+      "name": "税前主模型与税后扩展模块并存边界",
+      "metric_or_scope": "首屏为税前全投资基准；‘第二轮方法级深化’章节含所得税、折旧与融资后的税后/资本金扩展",
+      "value": null,
+      "unit": "",
+      "source_org": "本仓方法口径说明（README 首屏与扩展章节）",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "version_or_date": "v0.1 并存口径说明",
+      "license": "MIT License（方法口径说明）",
+      "download_method": "阅读 README 首屏说明块及第 10 节扩展模块",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "首屏基准衡量项目全投资税前回报（不扣企业所得税、不含债务杠杆现金流）；扩展模块折现对象含税后或资本金现金流，两者折现对象和税率/杠杆假设不同，IRR 与 NPV 不可混用直接比较（属本仓演示口径边界说明）。"
+    },
+    {
+      "id": "hand_calc_npv_irr_example",
+      "name": "现金流手算微缩验证例（可手算复算）",
+      "metric_or_scope": "初始投资100万元、第1与第2年净现金流各60万元、折现率10% 的 NPV 与 IRR",
+      "value": 4.132231,
+      "unit": "万元（折现率 10% 下的 NPV）",
+      "source_org": "本模型 NPV/IRR 核心公式（renew_eval/metrics.py）",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "version_or_date": "v0.1 公式对账标准例",
+      "license": "MIT License（标准教学对账算例）",
+      "download_method": "调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "手算 NPV = -100 + 60/1.1 + 60/1.21 = 4.132231404958677 万元，代码 npv() 输出 4.132231404958667 万元（浮点误差<1e-14）；irr_bisect 输出 0.13066238629153304（13.0662%），代回 NPV≈0（标准手算演示对账例）。",
+      "model_values": {
+        "npv_at_10pct": 4.132231404958677,
+        "irr": 0.13066238629153304
+      }
+    },
+    {
+      "id": "ndrc_2025_1656_re",
+      "name": "电力中长期市场基本规则（发改能源规〔2025〕1656号，行业制度背景）",
+      "metric_or_scope": "电价市场化形成与中长期交易规则演进背景（不作为具体电价数值输入）",
+      "value": "1656号",
+      "unit": "文号",
+      "source_org": "国家发展改革委、国家能源局",
+      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html",
+      "version_or_date": "2025-12-26 发布",
+      "license": "政府公开规范性文件",
+      "download_method": "打开官方通知页阅读全文与附件",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "本次在线打开官方通知页核实文号、标题《电力中长期市场基本规则》及各地实施细则 2026-03-01 前备案要求；仅作行业市场化电价形成机制背景引用，不进基准模型数值。"
+    },
+    {
+      "id": "external_green_cert_price_pending",
+      "name": "绿证 / 绿电环境溢价外部市场单价（未核线索）",
+      "metric_or_scope": "外部调研材料提及的绿色电力证书交易价格或环境溢价单价",
+      "value": null,
+      "unit": "",
+      "source_org": "外部非官方转述（须回溯官方交易平台每日行情核实）",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "version_or_date": "时点价格随交易日变化（本次未指定已核交易日）",
+      "license": "须以官方电力交易/绿证交易平台行情页为准",
+      "download_method": "人工访问官方交易平台核对具体交易日行情",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "绿证单价属强时点型市场数据，本次未在官方交易平台原页核到特定日期成交价，按红线标待核验且不填具体价格、不进入基准收益模型；基准模型只使用内部明确标注的演示电价参数。"
+    }
+  ]
+}
