@@ -63,8 +63,8 @@ def render_full_block(data: dict) -> str:
             "`待核验` 表示外部线索尚未核到官方原页原文，强制不进入基准模型。"
         ),
         "",
-        "| 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for item in data["sources"]:
         if item["value"] is not None and str(item["value"]).strip():
@@ -84,6 +84,7 @@ def render_full_block(data: dict) -> str:
             item["verification_status"],
             used,
             link,
+            item["download_method"],
         ]
         lines.append("| " + " | ".join(_escape_cell(c) for c in row) + " |")
     return "\n".join(lines) + "\n" + END
