@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""导出 P5 第二轮深度补强结果（2 张中文 PNG + docs/round2_results.json + README 增量区块）或离线核验。
+"""导出 P5 税后与期权深化深度补强结果（2 张中文 PNG + docs/tax_copula_deepening_results.json + README 增量区块）或离线核验。
 
 用法：
-    python scripts/export_round2_deepening.py           # 实跑计算、生成 PNG/JSON 并幂等更新 README
-    python scripts/export_round2_deepening.py --check   # 纯标准库离线只读核验（不导入 numpy/matplotlib）
+    python scripts/export_tax_copula_deepening.py           # 实跑计算、生成 PNG/JSON 并幂等更新 README
+    python scripts/export_tax_copula_deepening.py --check   # 纯标准库离线只读核验（不导入 numpy/matplotlib）
 
 非破坏原则：不修改 docs/benchmark_results.json、原 01–04 张基准图与原 export_readme_figures.py。
 """
@@ -21,11 +21,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 DOCS_DIR = ROOT / "docs"
 IMAGES_DIR = DOCS_DIR / "images"
-JSON_PATH = DOCS_DIR / "round2_results.json"
+JSON_PATH = DOCS_DIR / "tax_copula_deepening_results.json"
 README_PATH = ROOT / "README.md"
 
-START_MARK = "<!-- ROUND2_SECTION_START -->"
-END_MARK = "<!-- ROUND2_SECTION_END -->"
+START_MARK = "<!-- TAX_COPULA_SECTION_START -->"
+END_MARK = "<!-- TAX_COPULA_SECTION_END -->"
 
 PNG_FILES = [
     "05_tax_after_vs_pretax_and_holiday_bridge.png",
@@ -55,7 +55,7 @@ def _annual_for_json(tax_block: dict, discount_rate: float) -> dict:
 
 
 def compute_suite() -> dict:
-    """执行全部第二轮确定性/随机/实物期权计算（单次同源，供图、JSON、README、测试共享）。"""
+    """执行全部税后与期权深化确定性/随机/实物期权计算（单次同源，供图、JSON、README、测试共享）。"""
     import numpy as np
     from matplotlib import pyplot as plt
 
@@ -287,7 +287,7 @@ def compute_suite() -> dict:
         print("[FAIL] 导出后自检失败：", problems)
         return 1
     print(
-        f"[OK] 已导出 {len(PNG_FILES)} 张新 PNG、docs/round2_results.json 并更新 README ROUND2 区块（{len(check_strings)} 项校验串通过）"
+        f"[OK] 已导出 {len(PNG_FILES)} 张新 PNG、docs/tax_copula_deepening_results.json 并更新 README TAX_COPULA 区块（{len(check_strings)} 项校验串通过）"
     )
     return 0
 
@@ -492,7 +492,7 @@ def render_section_md(data: dict) -> str:
     a("## 税后现金流、相关风险与实物期权（增量模块）")
     a("")
     a(
-        "> **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/round2_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。"
+        "> **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/tax_copula_deepening_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。"
     )
     a("")
     a("### 10.1 企业所得税、折旧抵税、亏损结转与“三免三减半”")
@@ -628,12 +628,12 @@ def render_section_md(data: dict) -> str:
     a("")
     a("```bash")
     a(
-        "python scripts/export_round2_deepening.py          # 重算并导出 2 张 PNG、docs/round2_results.json、README 本节"
+        "python scripts/export_tax_copula_deepening.py          # 重算并导出 2 张 PNG、docs/tax_copula_deepening_results.json、README 本节"
     )
     a(
-        "python scripts/export_round2_deepening.py --check  # 纯标准库离线核验（<0.2s，不依赖 numpy/matplotlib）"
+        "python scripts/export_tax_copula_deepening.py --check  # 纯标准库离线核验（<0.2s，不依赖 numpy/matplotlib）"
     )
-    a("pytest tests/test_round2_tax_copula_option.py -q   # 本节核心性质与一致性单元测试")
+    a("pytest tests/test_tax_copula_option.py -q   # 本节核心性质与一致性单元测试")
     a("```")
     a("")
     a(
@@ -647,17 +647,19 @@ def check_existing() -> list[str]:
     """纯标准库只读一致性核验：不导入第三方包、不写文件、秒级返回问题列表。"""
     problems: list[str] = []
     if not JSON_PATH.exists():
-        return ["缺少 docs/round2_results.json，请先运行 python scripts/export_round2_deepening.py"]
+        return [
+            "缺少 docs/tax_copula_deepening_results.json，请先运行 python scripts/export_tax_copula_deepening.py"
+        ]
     try:
         doc = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"round2_results.json 解析失败：{exc}"]
+        return [f"tax_copula_deepening_results.json 解析失败：{exc}"]
     if not README_PATH.exists():
         return ["缺少 README.md"]
     readme = README_PATH.read_text(encoding="utf-8")
 
     if START_MARK not in readme or END_MARK not in readme:
-        problems.append("README 缺少 ROUND2 区块起止标记")
+        problems.append("README 缺少 TAX_COPULA 区块起止标记")
         section = readme
     else:
         i0 = readme.index(START_MARK)
@@ -666,7 +668,7 @@ def check_existing() -> list[str]:
 
     for s in doc.get("check_strings", []):
         if s not in section:
-            problems.append(f"README ROUND2 区块缺少校验串：{s[:70]}")
+            problems.append(f"README TAX_COPULA 区块缺少校验串：{s[:70]}")
         if s not in readme:
             problems.append(f"README 缺少校验串：{s[:70]}")
 
@@ -748,26 +750,26 @@ def check_existing() -> list[str]:
     win_path_frag = "C:" + chr(92) + "Users" + chr(92)
     if win_path_frag in readme:
         problems.append("README 出现本机 Windows 用户路径")
-    for bad in ("__ROUND2_", "TODO_FILL", "{b[", "{cov."):
+    for bad in ("__TAX_COPULA_", "TODO_FILL", "{b[", "{cov."):
         if bad in section:
-            problems.append(f"README ROUND2 区块残留模板/占位符字符串：{bad}")
+            problems.append(f"README TAX_COPULA 区块残留模板/占位符字符串：{bad}")
 
     return problems
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="导出 P5 第二轮深化结果或纯标准库离线核验")
+    parser = argparse.ArgumentParser(description="导出 P5 税后与期权深化深化结果或纯标准库离线核验")
     parser.add_argument("--check", action="store_true", help="只读离线核验模式（纯标准库，不重写文件）")
     args = parser.parse_args()
     if args.check:
         issues = check_existing()
         if issues:
-            print("[FAIL] 第二轮深化一致性核验未通过：")
+            print("[FAIL] 税后与期权深化深化一致性核验未通过：")
             for msg in issues:
                 print(f"  - {msg}")
             return 1
         print(
-            "[OK] docs/round2_results.json、2 张新 PNG 与 README ROUND2 区块离线复算及交叉一致性全部通过（纯标准库核验）。"
+            "[OK] docs/tax_copula_deepening_results.json、2 张新 PNG 与 README TAX_COPULA 区块离线复算及交叉一致性全部通过（纯标准库核验）。"
         )
         return 0
     return export()

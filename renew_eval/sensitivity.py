@@ -234,7 +234,7 @@ def compute_2d_heatmap(
 
 # ---------------------------------------------------------------------------
 # Break-even (NPV=0 root-finding) and safety-margin analysis
-# Added without touching existing functions above so Round-1/2 benchmarks remain identical.
+# Added without touching existing functions above so initial baseline benchmarks remain identical.
 # ---------------------------------------------------------------------------
 
 # field -> (label_zh, unit, default_search_lo, default_search_hi)
@@ -737,7 +737,7 @@ def international_lcos_benchmark_table() -> dict:
     ]
     return {
         "rows": rows,
-        "nrel_334_erratum_note": "任务与审核材料曾列示 NREL 4h CAPEX 334 美元/kWh；经 NREL ATB 2025 官网图 1（标 $324/kWh，2023$）与官方 Workbook（2025_v2）双重核对，2024 Moderate 能量成本 $234.01/kWh×4h + 功率成本 $361.34/kW = $1,297.38/kW，折每 kWh 为 $324.345（图取整 $324），并非 334。本仓采用官方实证值并记录勘误。",
+        "nrel_334_erratum_note": "NREL 4h CAPEX 币值年份/版本口径并列说明：部分转述材料曾列示 334 美元/kWh；经 NREL ATB 2025 官网图 1（标 $324/kWh，2023$）与官方 Workbook（2025_v2，币值年份 2023 年美元）核对，2024 Moderate 能量成本 $234.01/kWh×4h + 功率成本 $361.34/kW = $1,297.38/kW，折每 kWh 为 $324.345（图取整 $324）。$334/kWh 可能对应不同币值年份或工作簿版本（未逐项核对应原页），在此与官方 $324.345/kWh 并列标注差异来源，不作错值定性；本仓国际对照展示采用官方实证口径。",
         "comparability_note": "三地指标存在地域（美国/模型口径/全球平均）、融资利率与 WACC 假设（BNEF 按最新市场融资估计、Lazard 自有资本成本假设）、币值年份（2023$ / 2026模型币值 / real 2025$）、物理边界（全口径隔夜 CAPEX 每 kWh vs 每 MWh 的 LCOS）及是否含充电成本与补贴/ITC 的系统差异，严禁直接比大小或简单汇率换算套用为项目收益。",
     }
 

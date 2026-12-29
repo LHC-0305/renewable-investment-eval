@@ -36,6 +36,6 @@ jobs:
           python examples/01_basic_evaluation.py
           python examples/02_financing_and_montecarlo.py
           python scripts/export_readme_figures.py --check
-          python scripts/export_round4_benchmark.py --check
+          python scripts/export_vector_irr_benchmark.py --check
       - name: Streamlit server smoke check
         run: python scripts/smoke_streamlit.py --port 8517

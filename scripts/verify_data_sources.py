@@ -71,10 +71,7 @@ def render_full_block(data: dict) -> str:
     ]
     for item in data["sources"]:
         if item["value"] is not None and str(item["value"]).strip():
-            val_unit = str(item["value"])
-            if item["unit"] and str(item["unit"]) not in val_unit:
-                val_unit = f"{val_unit} {item['unit']}".strip()
-            scope = f"{item['metric_or_scope']}（{val_unit}）"
+            scope = f"{item['metric_or_scope']}｜{str(item['value']).strip()}"
         else:
             scope = item["metric_or_scope"]
         used = "是" if item["used_in_model"] else "否"

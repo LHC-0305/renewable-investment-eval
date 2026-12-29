@@ -165,7 +165,7 @@ def test_app_2d_same_row_and_col_shows_warning_without_exception():
     assert any("行参数与列参数不能相同" in w.value for w in at.warning)
 
 
-def test_app_round2_tab_tax_zero_copula_and_real_option_exports():
+def test_app_tax_copula_tab_tax_zero_copula_and_real_option_exports():
     """第 5 页签：税率 0% 实时退化为税前 NPV、Copula/实物期权滑块联动与 3 个新增导出按钮非空。"""
     at = AppTest.from_file(str(APP_PATH), default_timeout=120).run()
     assert not at.exception, [str(e) for e in at.exception]

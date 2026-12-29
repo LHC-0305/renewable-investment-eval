@@ -1,4 +1,4 @@
-"""P5 Round-4 向量化 IRR 多根守卫与标量一致测试。"""
+"""P5 vector_irr 向量化 IRR 多根守卫与标量一致测试。"""
 
 from __future__ import annotations
 
@@ -57,10 +57,10 @@ def test_irr_vectorized_invalid_shape_and_nonconventional():
     assert np.all(np.isnan(bad))
 
 
-def test_round4_benchmark_offline_check():
-    """export_round4_benchmark.py --check 离线返回码 0。"""
+def test_vector_irr_benchmark_offline_check():
+    """export_vector_irr_benchmark.py --check 离线返回码 0。"""
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/export_round4_benchmark.py"), "--check"],
+        [sys.executable, str(ROOT / "scripts/export_vector_irr_benchmark.py"), "--check"],
         capture_output=True,
         text=True,
         timeout=60,

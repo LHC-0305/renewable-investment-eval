@@ -1,4 +1,4 @@
-"""第二轮深化模块单元测试：税后现金流/亏损结转手算、Copula 闭式矩与相关方向、LSM/CRR 交叉验证。"""
+"""税后与期权深化深化模块单元测试：税后现金流/亏损结转手算、Copula 闭式矩与相关方向、LSM/CRR 交叉验证。"""
 
 from __future__ import annotations
 
@@ -27,8 +27,8 @@ from renew_eval.tax_copula_realoption import (
     _tax_with_loss_carryforward,
     build_correlation_matrix,
     build_operating_value_from_eval,
-    build_round2_excel_bytes,
-    build_round2_markdown_report,
+    build_tax_copula_excel_bytes,
+    build_tax_copula_markdown_report,
     copula_monte_carlo,
     crr_deferral_option_value,
     cvar_lower_tail,
@@ -308,7 +308,7 @@ def test_crr_exact_monotonicity_in_volatility_and_horizon_and_tree_convergence()
     assert otm["bermudan_deferral_value"] >= 0.0
 
 
-def test_excel_and_markdown_exports_and_round2_offline_check():
+def test_excel_and_markdown_exports_and_tax_copula_offline_check():
     """内存 Excel/Markdown 报告非空可解析且不落盘；导出脚本 --check 纯标准库退出码 0 且 JSON/README/PNG 一致。"""
     import openpyxl
 
@@ -321,7 +321,7 @@ def test_excel_and_markdown_exports_and_round2_offline_check():
     s0, k = build_operating_value_from_eval(cfg)
     opt = lsm_deferral_option(s0, k, 0.03, oc)
 
-    xbytes = build_round2_excel_bytes(
+    xbytes = build_tax_copula_excel_bytes(
         tax["annual"],
         cop["curve"],
         opt["exercise_distribution"],
@@ -341,12 +341,12 @@ def test_excel_and_markdown_exports_and_round2_offline_check():
         wb["深化汇总指标"]["C2"].value, tax["summary"]["after_tax_project_npv_wan"], rel_tol=1e-12
     )
 
-    md = build_round2_markdown_report(tax["summary"], cop["summary"], opt["summary"], "演示数据声明")
+    md = build_tax_copula_markdown_report(tax["summary"], cop["summary"], opt["summary"], "演示数据声明")
     assert "\n" in md and "| 指标 |" in md and "演示数据声明" in md
     assert tax["summary"]["after_tax_project_npv_wan"] is not None
 
     res = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "export_round2_deepening.py"), "--check"],
+        [sys.executable, str(ROOT / "scripts" / "export_tax_copula_deepening.py"), "--check"],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
@@ -355,7 +355,7 @@ def test_excel_and_markdown_exports_and_round2_offline_check():
     assert res.returncode == 0, f"--check 失败：{res.stdout}\n{res.stderr}"
     assert "[OK]" in res.stdout
 
-    doc = json.loads((ROOT / "docs" / "round2_results.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "docs" / "tax_copula_deepening_results.json").read_text(encoding="utf-8"))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "演示数据" in doc["data_disclaimer"]
     for s in doc["check_strings"]:

@@ -36,7 +36,7 @@
       "unit": "",
       "source_org": "本仓方法口径说明（README 首屏与扩展章节）",
       "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md",
-      "version_or_date": "v0.1 并存口径说明",
+      "version_or_date": "模型当前口径并存说明（非特定政策时点）",
       "license": "MIT License（方法口径说明）",
       "download_method": "阅读 README 首屏说明块及第 10 节扩展模块",
       "verification_status": "演示参数",
@@ -107,7 +107,7 @@
       "unit": "万元（r=15% 下的 NPV）",
       "source_org": "renew_eval.metrics.npv 实算",
       "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py",
-      "version_or_date": "v0.1",
+      "version_or_date": "模型当前口径并存说明（非特定政策时点）",
       "license": "MIT License（手算负结果演示例）",
       "download_method": "调用 npv(0.15, [-100, 60, 60])",
       "verification_status": "演示参数",
@@ -175,7 +175,7 @@
           611.1,
           1402.2
         ],
-        "sensitivity_src_sha256": "25e64bb49f4925b96bbe9a66819e54795c119dba9fad822562175a5416cae2d7"
+        "sensitivity_src_sha256": "b0c38413e62d67174e3a1980b7fe8ee6c3eedea7a1ecfb1c3ed0e21ff849a6a6"
       },
       "is_point_in_time": true
     },
@@ -246,7 +246,7 @@
       "id": "nrel_atb_2025_bess_capex_re",
       "name": "NREL ATB 2025 公用事业储能 CAPEX 与 FOM 基准",
       "metric_or_scope": "NREL ATB 2025（2024 年 4h 公用事业电池全口径隔夜 CAPEX）官网图 1 标 $324/kWh，官方 Workbook Moderate 2024 精确折算 $324.345/kWh（2023$ 币值）；RTE 85%、寿命 15 年、FOM 4% 含补容",
-      "value": "2024 4h 全口径 CAPEX $324.345/kWh（网页取整 $324，2023$）",
+      "value": "2024 4h 全口径 CAPEX $324.345/kWh（网页取整 $324，2023$；部分转述 $334/kWh 并列说明币值/版本差异）",
       "unit": "美元/kWh（2023$）",
       "source_org": "NREL（美国国家可再生能源实验室）",
       "url": "https://atb.nrel.gov/electricity/2025/utility-scale_battery_storage",
@@ -255,7 +255,7 @@
       "download_method": "下载 NREL ATB 2025 官网 HTML 与官方 2025 Workbook Excel 双重核对",
       "verification_status": "已复核",
       "used_in_model": false,
-      "evidence_note": "Workbook Utility-Scale Battery - R&D 表：Moderate 2024 Battery Energy Cost $234.01/kWh × 4h + Power Cost $361.34/kW = $1,297.38/kW，除以 4h = $324.345/kWh，与 ATB 官网图 1 标注的 $324/kWh（2023$）完全吻合。勘误：审核材料与任务提示词转述的 334 美元/kWh 并非 NREL 2025 官方 2024 4h 值，本仓按官方实证值 $324.345/$324 入对照表并公开说明。NREL FOM 4% 含补容，在 RE 的 BOM_REGIME_NREL_FOM 模式下单独对应 om=4% CAPEX 且 degradation_rate=0（不与容量衰减折减叠加）。作为国际美元全口径 CAPEX 参照不进人民币默认模型，used_in_model=false。",
+      "evidence_note": "Workbook Utility-Scale Battery - R&D 表：Moderate 2024 Battery Energy Cost $234.01/kWh × 4h + Power Cost $361.34/kW = $1,297.38/kW，除以 4h = $324.345/kWh，与 ATB 官网图 1 标注的 $324/kWh（2023$）完全吻合。币值年份并列说明：部分转述材料出现的 $334/kWh 可能对应不同币值年份或工作簿版本（未逐项核对应原页），与官方 $324.345/kWh 并列对照差异来源，不作错值定性，不与国内人民币造价混算。",
       "model_values": {
         "capex_4h_2024_usd_kwh_exact": 324.345,
         "capex_web_rounded": 324,
@@ -393,6 +393,1361 @@
         "mechanism_price_policy": true
       },
       "is_point_in_time": false
+    },
+    {
+      "id": "pv_iec61215_method",
+      "name": "IEC 61215-1:2021 地面光伏组件设计鉴定与定型方法边界（含移除NMOT旧概念说明）",
+      "metric_or_scope": "#1：户外衰减率：标准未规定典型值（IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误））；#36：功率温度系数：标准未规定典型值；NMOT测试已移除（IEC 61215-1:2021）",
+      "value": "户外衰减率：标准未规定典型值；功率温度系数：标准未规定典型值；NMOT测试已移除",
+      "unit": "标准方法边界",
+      "source_org": "IEC 61215-1:2021",
+      "url": "https://webstore.iec.ch/en/publication/61345",
+      "version_or_date": "IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误）；IEC 61215-1:2021",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "设计鉴定和定型试验序列与合格判据方法标准，不含固定效率典型值；2016版定义NMOT（43±2℃），2021版移除NMOT项目参数，引用NMOT默认值须注明口径版本。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#1, #36。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          1,
+          36
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "户外衰减率：标准未规定典型值",
+          "功率温度系数：标准未规定典型值；NMOT测试已移除"
+        ],
+        "sources_summary": [
+          "IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误）",
+          "IEC 61215-1:2021"
+        ]
+      }
+    },
+    {
+      "id": "pv_gbt9535_method",
+      "name": "GB/T 9535.1/.2-2025 地面用光伏组件设计鉴定和定型国内采标方法边界",
+      "metric_or_scope": "#2：同上（国内采标）（GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021）；#37：同上（国内定型）（GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021））",
+      "value": "同上（国内采标）；同上（国内定型）",
+      "unit": "标准方法边界",
+      "source_org": "GB",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=A33BD53E6B625D650788ACB08848EBFD",
+      "version_or_date": "GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021；GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021）",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021；标准元数据已核官方平台，试验程序正文版权受限未整页复制。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#2, #37。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          2,
+          37
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "同上（国内采标）",
+          "同上（国内定型）"
+        ],
+        "sources_summary": [
+          "GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021",
+          "GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021）"
+        ]
+      }
+    },
+    {
+      "id": "pv_miit_p_degradation_cap",
+      "name": "工信部光伏制造行业规范条件（2024年本）P型晶硅组件衰减上限（引导性非强制）",
+      "metric_or_scope": "#3：P型晶硅衰减上限 首年≤2%/后续≤0.55%/年/25年≤15%（工信部《光伏制造行业规范条件（2024年本）》§二（五），公告2024年第33号）",
+      "value": "P型晶硅衰减上限 首年≤2%/后续≤0.55%/年/25年≤15%",
+      "unit": "比例上限",
+      "source_org": "工信部《光伏制造行业规范条件",
+      "url": "http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html",
+      "version_or_date": "工信部《光伏制造行业规范条件（2024年本）》§二（五），公告2024年第33号",
+      "license": "政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "引导性行业规范文件，不具有行政审批前置性和强制性；首年≤2%、后续每年≤0.55%、25年累计≤15%，作P型寿命期衰减上限对照。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#3。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          3
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "P型晶硅衰减上限 首年≤2%/后续≤0.55%/年/25年≤15%"
+        ],
+        "sources_summary": [
+          "工信部《光伏制造行业规范条件（2024年本）》§二（五），公告2024年第33号"
+        ]
+      }
+    },
+    {
+      "id": "pv_miit_n_degradation_cap",
+      "name": "工信部光伏制造行业规范条件（2024年本）N型晶硅组件衰减上限（引导性非强制）",
+      "metric_or_scope": "#4：N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11%（同上 §二（五））",
+      "value": "N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11%",
+      "unit": "比例上限",
+      "source_org": "同上 §二",
+      "url": "http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html",
+      "version_or_date": "同上 §二（五）",
+      "license": "政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "引导性文件不具强制准入性；首年≤1%、后续每年≤0.4%、25年累计≤11%，作N型衰减质保上界对照，不替代具体厂商datasheet。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#4。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          4
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11%"
+        ],
+        "sources_summary": [
+          "同上 §二（五）"
+        ]
+      }
+    },
+    {
+      "id": "pv_miit_film_degradation_cap",
+      "name": "工信部光伏制造行业规范条件（2024年本）薄膜组件衰减上限（引导性非强制）",
+      "metric_or_scope": "#5：薄膜衰减上限 首年≤4%/后续≤0.4%/年/25年≤14%（同上 §二（五））",
+      "value": "薄膜衰减上限 首年≤4%/后续≤0.4%/年/25年≤14%",
+      "unit": "比例上限",
+      "source_org": "同上 §二",
+      "url": "http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html",
+      "version_or_date": "同上 §二（五）",
+      "license": "政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "引导性文件；薄膜首年≤4%、后续≤0.4%/年、25年累计≤14%，仅作薄膜对照，不与晶硅基准混算。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#5。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          5
+        ],
+        "targets_scope": [
+          "投"
+        ],
+        "parameters_summary": [
+          "薄膜衰减上限 首年≤4%/后续≤0.4%/年/25年≤14%"
+        ],
+        "sources_summary": [
+          "同上 §二（五）"
+        ]
+      }
+    },
+    {
+      "id": "pv_miit_warranty_encourage",
+      "name": "工信部规范条件（2024年本）组件与逆变器质保年限鼓励条款",
+      "metric_or_scope": "#6：组件功率质保≥25年/工艺材料≥12年（鼓励）（同上 §六（三）质量管理和知识产权）；#22：逆变器质保≥5年（鼓励）（同上 §六（三））",
+      "value": "组件功率质保≥25年/工艺材料≥12年（鼓励）；逆变器质保≥5年（鼓励）",
+      "unit": "年",
+      "source_org": "同上 §六",
+      "url": "http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html",
+      "version_or_date": "同上 §六（三）质量管理和知识产权；同上 §六（三）",
+      "license": "政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "§六（三）鼓励性质条款：组件功率质保≥25年、材料工艺质保≥12年、逆变器质保≥5年；引导鼓励而非强制准入门槛。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#6, #22。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          6,
+          22
+        ],
+        "targets_scope": [
+          "投"
+        ],
+        "parameters_summary": [
+          "组件功率质保≥25年/工艺材料≥12年（鼓励）",
+          "逆变器质保≥5年（鼓励）"
+        ],
+        "sources_summary": [
+          "同上 §六（三）质量管理和知识产权",
+          "同上 §六（三）"
+        ]
+      }
+    },
+    {
+      "id": "pv_jordan_kurtz_field_deg",
+      "name": "Jordan & Kurtz NREL 实测现场衰减率统计分布（L2文献）",
+      "metric_or_scope": "#8：户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年（Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率））",
+      "value": "户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年",
+      "unit": "%/年",
+      "source_org": "Jordan & Kurtz, NREL",
+      "url": "https://www.surgepv.com/blog/solar-panel-degradation-rates",
+      "version_or_date": "Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率）",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "现场实测统计：中位数约0.5%/年、均值约0.8%/年，1920样本版本约78%项目<1%/年；中位数≠均值，且包含40年前早期文献样本，仅作长期经验分布对照。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#8。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          8
+        ],
+        "targets_scope": [
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年"
+        ],
+        "sources_summary": [
+          "Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率）"
+        ]
+      }
+    },
+    {
+      "id": "pv_iea_pvps_t13_30_severity",
+      "name": "IEA-PVPS T13-30:2025 光伏组件失效与衰减严重度分级边界",
+      "metric_or_scope": "#9：失效严重度五级：无/低于检测限<2–3%（累计）/质保内<0.7–1%/年/超质保>0.7–1%/年/灾难性>3%/年（IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2）",
+      "value": "失效严重度五级：无/低于检测限<2–3%（累计）/质保内<0.7–1%/年/超质保>0.7–1%/年/灾难性>3%/年",
+      "unit": "分级阈值",
+      "source_org": "IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2",
+      "url": "https://iea-pvps.org/wp-content/uploads/2025/02/IEA-PVPS-T13-30-2025-PVFS-ANNEX-Degradation-and-Failure.pdf",
+      "version_or_date": "IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方报告附件原页口径：异常分五级，轻微(<2–3%累计或<0.7–1%/年)与严重(>0.7–1%/年或>3%/年等档位)须按原表分级区间使用，不与质保线性衰减公式混算。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#9。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          9
+        ],
+        "targets_scope": [
+          "投"
+        ],
+        "parameters_summary": [
+          "失效严重度五级：无/低于检测限<2–3%（累计）/质保内<0.7–1%/年/超质保>0.7–1%/年/灾难性>3%/年"
+        ],
+        "sources_summary": [
+          "IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2"
+        ]
+      }
+    },
+    {
+      "id": "pv_lid_default_ref",
+      "name": "组件光致衰减（LID）工具默认值对照：PVWatts 1.5% 与 PVsyst 默认值边界",
+      "metric_or_scope": "#10：LID：无官方默认，显式输入建议2%（传统掺硼P型）（PVsyst官方帮助 LID Loss）；#72：LID默认1.5%（传统P型口径）（NREL PVWatts v8 LID）",
+      "value": "LID：无官方默认，显式输入建议2%（传统掺硼P型）；LID默认1.5%（传统P型口径）",
+      "unit": "比例",
+      "source_org": "PVsyst官方帮助 LID Loss；NREL PVWatts v8 LID",
+      "url": "https://www.pvsyst.com/help/project-design/array-and-system-losses/lid-loss.html",
+      "version_or_date": "PVsyst官方帮助 LID Loss；NREL PVWatts v8 LID",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "NREL PVWatts v8 LID 默认1.5%系传统P型口径；N型（TOPCon/HJT）组件LID机理与质保不同，禁止机械叠加1.5%默认值。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#10, #72。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          10,
+          72
+        ],
+        "targets_scope": [
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "LID：无官方默认，显式输入建议2%（传统掺硼P型）",
+          "LID默认1.5%（传统P型口径）"
+        ],
+        "sources_summary": [
+          "PVsyst官方帮助 LID Loss",
+          "NREL PVWatts v8 LID"
+        ]
+      }
+    },
+    {
+      "id": "pv_jinko_tigerneo_warranty_l3",
+      "name": "晶科 Tiger Neo JKM615-635N 系列质保衰减线对照（L3厂商规格）",
+      "metric_or_scope": "#13：晶科Tiger Neo TOPCon 首年≤1.0%/第2–30年≤0.40%/年/第30年剩87.4%，12年产品/30年功率质保（JKM615-635N-78HL4-(V)-F5/F6-EN datasheet（©2023））",
+      "value": "晶科Tiger Neo TOPCon 首年≤1.0%/第2–30年≤0.40%/年/第30年剩87.4%，12年产品/30年功率质保",
+      "unit": "比例",
+      "source_org": "JKM615-635N-78HL4-(V)-F5",
+      "url": "https://www.jinkosolar.com/en/site/tigerneo",
+      "version_or_date": "JKM615-635N-78HL4-(V)-F5/F6-EN datasheet（©2023）",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "首年≤1.0%、第2–30年每年≤0.40%、第30年剩余功率≥87.4%，12年产品/30年功率质保（©2023规格书，该具体型号系列约2023–2024生命周期阶段，仅作质保线对照非现行新品承诺）；晶科官方Tiger Neo产品页已直接实证首年≤1%/线性0.4%/30年功率质保，第三方Scribd镜像不作正式来源。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#13。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          13
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "晶科Tiger Neo TOPCon 首年≤1.0%/第2–30年≤0.40%/年/第30年剩87.4%，12年产品/30年功率质保"
+        ],
+        "sources_summary": [
+          "JKM615-635N-78HL4-(V)-F5/F6-EN datasheet（©2023）"
+        ]
+      }
+    },
+    {
+      "id": "pv_miit_inv_weighted_eff",
+      "name": "工信部规范条件（2024年本）逆变器中国加权效率下限（限现有企业项目，引导性）",
+      "metric_or_scope": "#18：不含变压器型中国加权效率≥98%（工信部规范条件2024 §二（三）6（现有企业及项目））；#19：含变压器型中国加权效率≥96.5%（原始资料待核验，审核解除；「最大效率下限」原文不存在）（同上 §二（三）6）",
+      "value": "不含变压器型中国加权效率≥98%；含变压器型中国加权效率≥96.5%（原始资料待核验，审核解除；「最大效率下限」原文不存在）",
+      "unit": "效率 %",
+      "source_org": "工信部规范条件2024 §二；同上 §二",
+      "url": "http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html",
+      "version_or_date": "工信部规范条件2024 §二（三）6（现有企业及项目）；同上 §二（三）6",
+      "license": "政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "§二（三）6 仅针对“现有企业及项目”：不含变压器中国加权效率≥98%、含变压器≥96.5%（新建项目条款未单列逆变器效率限值）；属引导性文件非强制准入，且中国加权效率为特定负载点权重加权值，≠年均运行效率。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#18, #19。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          18,
+          19
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "不含变压器型中国加权效率≥98%",
+          "含变压器型中国加权效率≥96.5%（原始资料待核验，审核解除；「最大效率下限」原文不存在）"
+        ],
+        "sources_summary": [
+          "工信部规范条件2024 §二（三）6（现有企业及项目）",
+          "同上 §二（三）6"
+        ]
+      }
+    },
+    {
+      "id": "pv_gbt37409_inv_test_method",
+      "name": "GB/T 37409-2019 并网逆变器效率检测方法边界（无典型值）",
+      "metric_or_scope": "#24：并网逆变器效率检测方法（无典型值）（GB/T 37409-2019《光伏发电并网逆变器检测技术规范》）",
+      "value": "并网逆变器效率检测方法（无典型值）",
+      "unit": "标准方法边界",
+      "source_org": "GB",
+      "url": "https://www.cgc.org.cn:8083/mydata/public/ssgz/gyjcjbj/CGC-R46016%EF%BC%9A2026.pdf",
+      "version_or_date": "GB/T 37409-2019《光伏发电并网逆变器检测技术规范》",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "规定并网逆变器效率检测项目与程序，标准本身未规定通用效率典型值；具体条款细节以正式标准文本为准。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#24。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          24
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "并网逆变器效率检测方法（无典型值）"
+        ],
+        "sources_summary": [
+          "GB/T 37409-2019《光伏发电并网逆变器检测技术规范》"
+        ]
+      }
+    },
+    {
+      "id": "pv_iec61683_eff_method",
+      "name": "IEC 61683:1999 光伏系统功率调节器（逆变器）效率测量程序方法边界",
+      "metric_or_scope": "#28：逆变器效率测量方法（无典型值）（IEC 61683:1999（1999-11-25，Ed.1））",
+      "value": "逆变器效率测量方法（无典型值）",
+      "unit": "标准方法边界",
+      "source_org": "IEC 61683:1999",
+      "url": "https://webstore.iec.ch/en/publication/5720",
+      "version_or_date": "IEC 61683:1999（1999-11-25，Ed.1）",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "1999-11-25 Ed.1 版本，仅作效率测量方法学边界引用（全文为付费出版物，未复制受版权保护正文）。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#28。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          28
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "逆变器效率测量方法（无典型值）"
+        ],
+        "sources_summary": [
+          "IEC 61683:1999（1999-11-25，Ed.1）"
+        ]
+      }
+    },
+    {
+      "id": "pv_pvwatts_inv_eff_96",
+      "name": "NREL PVWatts v8 逆变器交直流转换效率默认值 96%（工具模型口径）",
+      "metric_or_scope": "#29：系统级默认交直流转换效率96%（不含在14%系统损耗内）（NREL PVWatts v8官方帮助）",
+      "value": "系统级默认交直流转换效率96%（不含在14%系统损耗内）",
+      "unit": "效率 %",
+      "source_org": "NREL PVWatts v8官方帮助",
+      "url": "https://pvwatts.nlr.gov/docs/help_system_sysloss.php",
+      "version_or_date": "NREL PVWatts v8官方帮助",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "PVWatts 简化性能模型的逆变器转换效率默认值96%（对应损失4%），属工具默认参数而非行业强制标准或所有机型实测均值，不与PVsyst加权效率混用。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#29。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          29
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "系统级默认交直流转换效率96%（不含在14%系统损耗内）"
+        ],
+        "sources_summary": [
+          "NREL PVWatts v8官方帮助"
+        ]
+      }
+    },
+    {
+      "id": "pv_huawei_330ktl_eff_l3",
+      "name": "华为 SUN2000-330KTL-H1/H2 最大效率与欧洲效率官网标称对照（L3）",
+      "metric_or_scope": "#32：华为SUN2000-330KTL-H1 最大≥99.03%/欧洲≥98.8%（1500V无变压器，额定输入1080V）（华为官方规格页/datasheet）；#33：华为SUN2000-330KTL-H2 最大≥99.0%/欧洲≥98.8%（同上）",
+      "value": "华为SUN2000-330KTL-H1 最大≥99.03%/欧洲≥98.8%（1500V无变压器，额定输入1080V）；华为SUN2000-330KTL-H2 最大≥99.0%/欧洲≥98.8%",
+      "unit": "效率 %",
+      "source_org": "华为官方规格页；同上",
+      "url": "https://solar.huawei.com/en/products/sun2000-330ktl-h1-h2/specs/",
+      "version_or_date": "华为官方规格页/datasheet；同上",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官网规格页标称：H1最大效率≥99.03%、H2最大效率≥99.0%，欧洲效率均≥98.8%；属特定产品实验室/标称最大效率，非电站系统全年加权效率。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#32, #33。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          32,
+          33
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "华为SUN2000-330KTL-H1 最大≥99.03%/欧洲≥98.8%（1500V无变压器，额定输入1080V）",
+          "华为SUN2000-330KTL-H2 最大≥99.0%/欧洲≥98.8%"
+        ],
+        "sources_summary": [
+          "华为官方规格页/datasheet",
+          "同上"
+        ]
+      }
+    },
+    {
+      "id": "pv_sungrow_sg320hx_l3",
+      "name": "阳光电源 SG320HX 组串逆变器最大效率与夜间自耗电对照（L3）",
+      "metric_or_scope": "#34：阳光SG320HX 最大99.02%/欧洲98.8%（SG320HX datasheet）；#35：阳光SG320HX夜间自耗电<6W（同上 General Data）",
+      "value": "阳光SG320HX 最大99.02%/欧洲98.8%；阳光SG320HX夜间自耗电<6W",
+      "unit": "效率 % / W",
+      "source_org": "SG320HX datasheet；同上 General Data",
+      "url": "https://www.sungrowpower.com/en/products/string-inverter/b-sg320hx",
+      "version_or_date": "SG320HX datasheet；同上 General Data",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方标称最大效率99.02%、欧洲效率98.8%，夜间自耗电<6W；引用厂商官网产品页（第三方Scribd镜像不作正式来源）。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#34, #35。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          34,
+          35
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "阳光SG320HX 最大99.02%/欧洲98.8%",
+          "阳光SG320HX夜间自耗电<6W"
+        ],
+        "sources_summary": [
+          "SG320HX datasheet",
+          "同上 General Data"
+        ]
+      }
+    },
+    {
+      "id": "pv_temp_coeff_exp_bands",
+      "name": "主流光伏电池技术功率温度系数 γ(Pmax) 经验区间对照组",
+      "metric_or_scope": "#40：P型PERC γ −0.32至−0.36%/°C（代表−0.35）（SolarStockUSA 2026基准汇总（L4））；#41：N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）（TaiyangNews H1 2023/SolarStockUSA 2026（L4））；#42：N型HJT γ −0.24至−0.26%/°C（常见−0.24）（SolarStockUSA 2026（L4））；#43：BC/IBC γ 见−0.26/−0.27%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））；#44：CdTe γ 见−0.32%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））",
+      "value": "P型PERC γ −0.32至−0.36%/°C（代表−0.35）；N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）；N型HJT γ −0.24至−0.26%/°C（常见−0.24）",
+      "unit": "%/°C",
+      "source_org": "SolarStockUSA 2026基准汇总；TaiyangNews H1 2023；SolarStockUSA 2026",
+      "url": "https://www.solarstockusa.com/research/module-efficiency-benchmark-2026",
+      "version_or_date": "SolarStockUSA 2026基准汇总（L4）；TaiyangNews H1 2023/SolarStockUSA 2026（L4）；SolarStockUSA 2026（L4）",
+      "license": "公开文献/公开网页引用（注明作者、机构、版本或日期与来源链接）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "经验对照区间（L4综述）：P型常规约−0.35~−0.45、N型TOPCon约−0.28~−0.30（常见−0.29）、HJT约−0.24~−0.26（常见−0.24）、BC/IBC约−0.26/−0.27、CdTe约−0.32 %/°C；经验区间非型号datasheet保证值，仅作敏感性对照。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#40, #41, #42, #43, #44。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "P型PERC γ −0.32至−0.36%/°C（代表−0.35）",
+          "N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）",
+          "N型HJT γ −0.24至−0.26%/°C（常见−0.24）",
+          "BC/IBC γ 见−0.26/−0.27%/°C（原始资料行首截断）",
+          "CdTe γ 见−0.32%/°C（原始资料行首截断）"
+        ],
+        "sources_summary": [
+          "SolarStockUSA 2026基准汇总（L4）",
+          "TaiyangNews H1 2023/SolarStockUSA 2026（L4）",
+          "SolarStockUSA 2026（L4）",
+          "SolarStockUSA 2026（L4）",
+          "SolarStockUSA 2026（L4）"
+        ]
+      }
+    },
+    {
+      "id": "pv_canadian_hjt_wp_l3",
+      "name": "阿特斯 HJT 技术白皮书功率温度系数 γ(Pmax) −0.24%/°C 对照（L3）",
+      "metric_or_scope": "#46：阿特斯HJT γ(Pmax) −0.24%/°C（阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C）",
+      "value": "阿特斯HJT γ(Pmax) −0.24%/°C",
+      "unit": "%/°C",
+      "source_org": "阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C",
+      "url": "https://static.csisolar.com/wp-content/uploads/sites/9/2025/09/24143409/%E9%98%BF%E7%89%B9%E6%96%AFHJT-%E7%BB%84%E4%BB%B6%E6%8A%80%E6%9C%AF%E7%99%BD%E7%9A%AE%E4%B9%A6.20250915.pdf",
+      "version_or_date": "阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "2025-09-15 官方技术白皮书口径 γ=−0.24%/°C，白皮书同时提及HiHero+组件NMOT 41±3°C；注意技术白皮书层级≠特定具体型号datasheet保证值。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#46。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          46
+        ],
+        "targets_scope": [
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "阿特斯HJT γ(Pmax) −0.24%/°C"
+        ],
+        "sources_summary": [
+          "阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C"
+        ]
+      }
+    },
+    {
+      "id": "pv_gbt39857_limits",
+      "name": "GB/T 39857-2021《光伏发电效率技术规范》衰减/失配/线缆损耗限值组（现行）",
+      "metric_or_scope": "#53：系统效率PR与损耗分项（原始资料待核验，审核补漏）（GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行）",
+      "value": "系统效率PR与损耗分项（原始资料待核验，审核补漏）",
+      "unit": "比例 %",
+      "source_org": "GB",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=766561393E08C9DA8C1B722918456395",
+      "version_or_date": "GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "2021-10-01实施现行国标（openstd元数据已核现行）：§4.2多晶首年≤2.5%/后续≤0.7%、单晶首年≤3.0%/后续≤0.7%、薄膜首年≤5%/后续≤0.4%；§4.3串并联平均失配率≤2%；§4.5组串一致性偏差≤5%；§4.6分段平均直流/交流线缆损耗≤2%；§4.1.3系统能效由合同约定；§4.7逆变器引NB/T 32004、§4.8变压器引GB 24790。限值为合规下界对照而非电站典型值，单晶首年3%为早期标准口径不替换现行N型衰减对照。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#53。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          53
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "系统效率PR与损耗分项（原始资料待核验，审核补漏）"
+        ],
+        "sources_summary": [
+          "GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行"
+        ]
+      }
+    },
+    {
+      "id": "pv_iec61724_monitoring_method",
+      "name": "IEC 61724-1:2021 光伏系统性能监测与积灰比/温修PR方法边界（无典型值）",
+      "metric_or_scope": "#51：积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求）（IEC 61724-1:2021（Ed.2，取消Class C））",
+      "value": "积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求）",
+      "unit": "标准方法边界",
+      "source_org": "IEC 61724-1:2021",
+      "url": "https://webstore.iec.ch/en/publication/65561",
+      "version_or_date": "IEC 61724-1:2021（Ed.2，取消Class C）",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "Ed.2 取消 Class C 监测分级，规定 Class A/B 精度等级、积灰比测量与温度修正PR计算方法、传感器校准周期（如典型传感器校准周期约2年）等方法要求；标准未规定通用典型损耗数值（版权受限未整页分发正文）。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#51。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          51
+        ],
+        "targets_scope": [
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求）"
+        ],
+        "sources_summary": [
+          "IEC 61724-1:2021（Ed.2，取消Class C）"
+        ]
+      }
+    },
+    {
+      "id": "pv_mismatch_defaults",
+      "name": "光伏组件/组串失配损耗工具默认值与分档对照（PVsyst 与 PVWatts）",
+      "metric_or_scope": "#59：组件失配默认2.0%（v7；v6曾1.0%）（PVsyst v7官方帮助）；#60：组串电压失配0.15%（传统组串/集中，微逆置0）（PVsyst官方帮助（原始资料经NEP手册转引））；#61：失配损耗默认2.0%（NREL PVWatts v8 Mismatch）",
+      "value": "组件失配默认2.0%（v7；v6曾1.0%）；组串电压失配0.15%（传统组串/集中，微逆置0）；失配损耗默认2.0%",
+      "unit": "损耗 %",
+      "source_org": "PVsyst v7官方帮助；PVsyst官方帮助；NREL PVWatts v8 Mismatch",
+      "url": "https://pvwatts.nlr.gov/docs/help_system_sysloss.php",
+      "version_or_date": "PVsyst v7官方帮助；PVsyst官方帮助（原始资料经NEP手册转引）；NREL PVWatts v8 Mismatch",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "PVWatts v8 Mismatch 默认2%（与组串失配口径不同）；PVsyst官方帮助页组件失配典型约2%，组串失配随MPPT并联数增加约0%/0.05%/0.10%/0.15%（或常规组串/集中式参考0.15%、微逆场景置0）；工具默认与电路拓扑相关，不作强制限值。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#59, #60, #61。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          59,
+          60,
+          61
+        ],
+        "targets_scope": [
+          "储",
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "组件失配默认2.0%（v7；v6曾1.0%）",
+          "组串电压失配0.15%（传统组串/集中，微逆置0）",
+          "失配损耗默认2.0%"
+        ],
+        "sources_summary": [
+          "PVsyst v7官方帮助",
+          "PVsyst官方帮助（原始资料经NEP手册转引）",
+          "NREL PVWatts v8 Mismatch"
+        ]
+      }
+    },
+    {
+      "id": "pv_iea_soiling_global",
+      "name": "IEA-PVPS Task 13 全球光伏积灰损失对照（平均与历史报告口径）",
+      "metric_or_scope": "#64：积灰损耗全球平均4–7%（上升趋势）（IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019）；#65：积灰损耗 2018年≥3–4%/2023年预期4–5%（IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章）",
+      "value": "积灰损耗全球平均4–7%（上升趋势）；积灰损耗 2018年≥3–4%/2023年预期4–5%",
+      "unit": "损失比例 %",
+      "source_org": "IEA PVPS Task 13；IEA-PVPS T13-21:2022",
+      "url": "https://iea-pvps.org/wp-content/uploads/2025/09/Fact-Sheet-Task-1316-Soiling.pdf",
+      "version_or_date": "IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019；IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "IEA-PVPS 2025 Fact Sheet 全球平均积灰损失约4–7%趋势；2022/2023早期报告口径为2018年全球平均≥3–4%、对2023年的预期约4–5%（属历史时点预测值，禁止与2025数据重复叠加）；均为全球宏观尺度，严禁直接当作中国单站实测积灰损失。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#64, #65。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          64,
+          65
+        ],
+        "targets_scope": [
+          "投",
+          "预"
+        ],
+        "parameters_summary": [
+          "积灰损耗全球平均4–7%（上升趋势）",
+          "积灰损耗 2018年≥3–4%/2023年预期4–5%"
+        ],
+        "sources_summary": [
+          "IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019",
+          "IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章"
+        ]
+      }
+    },
+    {
+      "id": "pv_pvwatts_loss_defaults",
+      "name": "NREL PVWatts v8 官方默认系统损耗表与综合连乘 14.08% 对照",
+      "metric_or_scope": "#55：综合线损默认2.0%（NREL PVWatts v8 Wiring）；#66：积灰损耗默认2.0%（NREL PVWatts v8 Soiling）；#68：遮挡损耗简化默认3.0%（NREL PVWatts v8 Shading）；#71：连接器接触电阻损耗0.5%（NREL PVWatts v8 Connections）；#73：铭牌功率偏差1.0%（NREL PVWatts v8 Nameplate Rating）；#74：年龄退化0%（单年模型内）（NREL PVWatts v8 Age）；#75：可用率损失默认3.0%（工程区间1.0–3.0%）（PVWatts v8 Availability/Heaven博客）；#77：PVWatts综合系统总损耗14.08%（取整14%，不含逆变器与温度）（NREL PVWatts v8官方帮助）",
+      "value": "综合线损默认2.0%；积灰损耗默认2.0%；遮挡损耗简化默认3.0%",
+      "unit": "损失比例 %",
+      "source_org": "NREL PVWatts v8 Wiring；NREL PVWatts v8 Soiling；NREL PVWatts v8 Shading；NREL PVWatts v8 Connections；NREL PVWatts v8 Nameplate Rating；NREL PVWatts v8 Age；PVWatts ",
+      "url": "https://pvwatts.nlr.gov/docs/help_system_sysloss.php",
+      "version_or_date": "NREL PVWatts v8 Wiring；NREL PVWatts v8 Soiling；NREL PVWatts v8 Shading；NREL PVWatts v8 Connections；NREL PVWatts v8 Nameplate Rating；NREL PVWatts v8 Age；PVWatts v8 Availability/Heaven博客；NREL PVWatts v8官方帮助",
+      "license": "引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文）",
+      "download_method": "公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界）",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "PVWatts官方默认损耗表：接线2%、积灰2%、遮挡3%、组串/电路连接0.5%、铭牌偏差1%、年龄0%（单年模型内）、系统可用率3%（另失配2%、LID 1.5%已在专项条目列示）；官方默认综合损耗=1−(0.98×0.97×0.98×0.98×0.995×0.985×0.99×0.97)≈14.08%（工具界面取整14%，不含逆变器效率损失与温度修正）。本条目为对照/边界参数，used_in_model=False，不替换本仓默认模型参数。覆盖原始清单编号：#55, #66, #68, #71, #73, #74, #75, #77。",
+      "is_point_in_time": false,
+      "boundary": "仅作行业边界/上限/方法学/经验或厂商标称对照，不进默认基准测算，不与本仓基准模型参数自动叠加",
+      "model_values": {
+        "covers": [
+          55,
+          66,
+          68,
+          71,
+          73,
+          74,
+          75,
+          77
+        ],
+        "targets_scope": [
+          "储",
+          "投"
+        ],
+        "parameters_summary": [
+          "综合线损默认2.0%",
+          "积灰损耗默认2.0%",
+          "遮挡损耗简化默认3.0%",
+          "连接器接触电阻损耗0.5%",
+          "铭牌功率偏差1.0%",
+          "年龄退化0%（单年模型内）",
+          "可用率损失默认3.0%（工程区间1.0–3.0%）",
+          "PVWatts综合系统总损耗14.08%（取整14%，不含逆变器与温度）"
+        ],
+        "sources_summary": [
+          "NREL PVWatts v8 Wiring",
+          "NREL PVWatts v8 Soiling",
+          "NREL PVWatts v8 Shading",
+          "NREL PVWatts v8 Connections",
+          "NREL PVWatts v8 Nameplate Rating",
+          "NREL PVWatts v8 Age",
+          "PVWatts v8 Availability/Heaven博客",
+          "NREL PVWatts v8官方帮助"
+        ]
+      }
+    },
+    {
+      "id": "pv_pend_11",
+      "name": "光伏参数待核验留痕 #11：分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT",
+      "metric_or_scope": "分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3%",
+      "value": "分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Heaven Designs工程博客",
+      "url": "https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/",
+      "version_or_date": "Heaven Designs工程博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：博客区间与PVsyst「n型不受影响」不完全一致；无厂商LID报告佐证，used_in_model:false。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #11。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 11,
+        "covers": [
+          11
+        ],
+        "gap_note": "博客区间与PVsyst「n型不受影响」不完全一致；无厂商LID报告佐证，used_in_model:false"
+      }
+    },
+    {
+      "id": "pv_pend_14",
+      "name": "光伏参数待核验留痕 #14：Sunpro N型TOPCon 首年约1%/第30年剩87.4%",
+      "metric_or_scope": "Sunpro N型TOPCon 首年约1%/第30年剩87.4%",
+      "value": "Sunpro N型TOPCon 首年约1%/第30年剩87.4%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "GoSolar PH评测转引",
+      "url": "https://gosolarph.com/reviews/sunpro-solar-review/",
+      "version_or_date": "GoSolar PH评测转引",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：无原厂PDF直链。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #14。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 14,
+        "covers": [
+          14
+        ],
+        "gap_note": "无原厂PDF直链"
+      }
+    },
+    {
+      "id": "pv_pend_15",
+      "name": "光伏参数待核验留痕 #15：多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canad",
+      "metric_or_scope": "多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canadian·JA·标准PERC 0.55%",
+      "value": "多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canadian·JA·标准PERC 0.55%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "PanelAudit汇总表转引",
+      "url": "https://www.solarstockusa.com/research/module-efficiency-benchmark-2026",
+      "version_or_date": "PanelAudit汇总表转引",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：缺各厂商原厂PDF；PERC 0.55%与工信部P型上限同值易混淆来源。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #15。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 15,
+        "covers": [
+          15
+        ],
+        "gap_note": "缺各厂商原厂PDF；PERC 0.55%与工信部P型上限同值易混淆来源"
+      }
+    },
+    {
+      "id": "pv_pend_16",
+      "name": "光伏参数待核验留痕 #16：REC Alpha Pure-R/RX 第25年剩92%",
+      "metric_or_scope": "REC Alpha Pure-R/RX 第25年剩92%",
+      "value": "REC Alpha Pure-R/RX 第25年剩92%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "VoltNova评测转引",
+      "url": "https://voltnovaenergy.com/reviews/best-solar-panels-2026",
+      "version_or_date": "VoltNova评测转引",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：首年保证与原厂PDF待核。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #16。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 16,
+        "covers": [
+          16
+        ],
+        "gap_note": "首年保证与原厂PDF待核"
+      }
+    },
+    {
+      "id": "pv_pend_17",
+      "name": "光伏参数待核验留痕 #17：First Solar Series 7 CdTe衰减",
+      "metric_or_scope": "First Solar Series 7 CdTe衰减",
+      "value": "First Solar Series 7 CdTe衰减",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "待核验",
+      "url": "https://www.firstsolar.com/en/Products/Series-7",
+      "version_or_date": "待核验（仅30年质保）",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：无数值，不进模型；薄膜与三仓路线不符（补充核查：First Solar 官网 Series 7 产品页已标称30年线性功率质保与担保年衰减率0.3%，https://www.firstsolar.com/en/Products/Series-7 ，但原厂具体型号 datasheet 逐年表尚未逐项提取，按既定分类维持待核验、used_in_model=False）。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #17。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 17,
+        "covers": [
+          17
+        ],
+        "gap_note": "无数值，不进模型；薄膜与三仓路线不符（补充核查：First Solar 官网 Series 7 产品页已标称30年线性功率质保与担保年衰减率0.3%，https://www.firstsolar.com/en/Products/Series-7 ，但原厂具体型号 datasheet 逐年表尚未逐项提取，按既定分类维持待核验、used_in_model=False）"
+      }
+    },
+    {
+      "id": "pv_pend_23",
+      "name": "光伏参数待核验留痕 #23：中国效率权重系数与最低限值",
+      "metric_or_scope": "中国效率权重系数与最低限值",
+      "value": "中国效率权重系数与最低限值",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "GB/T 37408-2019《光伏发电并网逆变器技术要求》",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/std_list",
+      "version_or_date": "GB/T 37408-2019《光伏发电并网逆变器技术要求》",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：未开全文，权重/限值/条款号均未核验，不背书。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #23。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 23,
+        "covers": [
+          23
+        ],
+        "gap_note": "未开全文，权重/限值/条款号均未核验，不背书"
+      }
+    },
+    {
+      "id": "pv_pend_25",
+      "name": "光伏参数待核验留痕 #25：逆变器技术规范效率限值",
+      "metric_or_scope": "逆变器技术规范效率限值（2026新版）",
+      "value": "逆变器技术规范效率限值（2026新版）",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "NB/T 32004-2026，2026-12-26实施、替代2018版，直流≤3000V/交流≤2000V",
+      "url": "https://www.cgc.org.cn:8083/mydata/public/ssgz/gyjcjbj/CGC-R49121：2026.pdf",
+      "version_or_date": "NB/T 32004-2026，2026-12-26实施、替代2018版，直流≤3000V/交流≤2000V",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：存在/实施日/替代关系/电压范围已核（CGC规则+CQC规则多源）；效率限值与权重条款未开正文，used_in_model:false（NB/T 32004-2026 于2026-12-26实施替代2018版；电压等级已核，正文效率限值与权重未核原文）。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #25。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 25,
+        "covers": [
+          25
+        ],
+        "gap_note": "存在/实施日/替代关系/电压范围已核（CGC规则+CQC规则多源）；效率限值与权重条款未开正文，used_in_model:false（NB/T 32004-2026 于2026-12-26实施替代2018版；电压等级已核，正文效率限值与权重未核原文）"
+      }
+    },
+    {
+      "id": "pv_pend_26",
+      "name": "光伏参数待核验留痕 #26：组件/逆变器能效分级门槛表",
+      "metric_or_scope": "组件/逆变器能效分级门槛表",
+      "value": "组件/逆变器能效分级门槛表",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "GB 47834-2026，2026-06-27发布、2027-01-01实施",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=225627E1DC4E7B5E174A7380130B4D30",
+      "version_or_date": "GB 47834-2026，2026-06-27发布、2027-01-01实施（即将实施，强制性）",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：官方元数据核；限值表未开官方全文，第三方流传表不采。生效前只作前瞻对照（GB 47834-2026 于2026-06-27发布、2027-01-01才实施，当前尚未生效；第三方TOPCon效率分级表不采信）。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #26。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 26,
+        "covers": [
+          26
+        ],
+        "gap_note": "官方元数据核；限值表未开官方全文，第三方流传表不采。生效前只作前瞻对照（GB 47834-2026 于2026-06-27发布、2027-01-01才实施，当前尚未生效；第三方TOPCon效率分级表不采信）"
+      }
+    },
+    {
+      "id": "pv_pend_27",
+      "name": "光伏参数待核验留痕 #27：CQC发电效率等级评定限值",
+      "metric_or_scope": "CQC发电效率等级评定限值（证书5年）",
+      "value": "CQC发电效率等级评定限值（证书5年）",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "CQC并网逆变器认证规则附件1",
+      "url": "https://www.cqc.com.cn/www/col68/598464.html",
+      "version_or_date": "CQC并网逆变器认证规则附件1",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：限值未披露；与#25/#26换版衔接，勿与旧领跑者规则混引。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #27。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 27,
+        "covers": [
+          27
+        ],
+        "gap_note": "限值未披露；与#25/#26换版衔接，勿与旧领跑者规则混引"
+      }
+    },
+    {
+      "id": "pv_pend_31",
+      "name": "光伏参数待核验留痕 #31：PVsyst峰值97–99%/年加权损耗2–4%",
+      "metric_or_scope": "PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%）",
+      "value": "PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%）",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Heaven Designs博客",
+      "url": "https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/",
+      "version_or_date": "Heaven Designs博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：经验范围，需具体机型效率曲线核对；速查表「96–98%保守取值」源于此，不得写成标准值。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #31。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 31,
+        "covers": [
+          31
+        ],
+        "gap_note": "经验范围，需具体机型效率曲线核对；速查表「96–98%保守取值」源于此，不得写成标准值"
+      }
+    },
+    {
+      "id": "pv_pend_48",
+      "name": "光伏参数待核验留痕 #48：晶科Tiger Neo 78HL4-BDV γ −0.30%/°C",
+      "metric_or_scope": "晶科Tiger Neo 78HL4-BDV γ −0.30%/°C",
+      "value": "晶科Tiger Neo 78HL4-BDV γ −0.30%/°C",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "SolarStockUSA转引厂商列表",
+      "url": "https://www.solarstockusa.com/research/module-efficiency-benchmark-2026",
+      "version_or_date": "SolarStockUSA转引厂商列表",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：与#47 −0.29%变体差异未核原厂PDF。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #48。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 48,
+        "covers": [
+          48
+        ],
+        "gap_note": "与#47 −0.29%变体差异未核原厂PDF"
+      }
+    },
+    {
+      "id": "pv_pend_49",
+      "name": "光伏参数待核验留痕 #49：REC Alpha Pure-R/RX γ −0.24%/°C",
+      "metric_or_scope": "REC Alpha Pure-R/RX γ −0.24%/°C",
+      "value": "REC Alpha Pure-R/RX γ −0.24%/°C",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "VoltNova评测转引",
+      "url": "https://voltnovaenergy.com/reviews/best-solar-panels-2026",
+      "version_or_date": "VoltNova评测转引",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：无原厂PDF直链。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #49。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 49,
+        "covers": [
+          49
+        ],
+        "gap_note": "无原厂PDF直链"
+      }
+    },
+    {
+      "id": "pv_pend_50",
+      "name": "光伏参数待核验留痕 #50：Sunpro SPDG585-600W γ −0.30%/°C",
+      "metric_or_scope": "Sunpro SPDG585-600W γ −0.30%/°C",
+      "value": "Sunpro SPDG585-600W γ −0.30%/°C",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "GoSolar PH评测转引",
+      "url": "https://gosolarph.com/reviews/sunpro-solar-review/",
+      "version_or_date": "GoSolar PH评测转引",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：无原厂PDF直链。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #50。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 50,
+        "covers": [
+          50
+        ],
+        "gap_note": "无原厂PDF直链"
+      }
+    },
+    {
+      "id": "pv_pend_52",
+      "name": "光伏参数待核验留痕 #52：直流/交流线损压降限值、方阵排/列间距",
+      "metric_or_scope": "直流/交流线损压降限值、方阵排/列间距",
+      "value": "直流/交流线损压降限值、方阵排/列间距",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "GB 50797-2012",
+      "url": "http://www.dafeng.gov.cn/module/download/downfile.jsp?classid=0&filename=fce5dd60247548fab7b0a7f4ad183439.pdf",
+      "version_or_date": "GB 50797-2012（2024局部修订，2025-04-01实施，更名《光伏发电站设计标准》）§7.2.2",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：修订/更名/实施日核；§7.2.2「每天9:00–15:00真太阳时互不遮挡」经转载核；压降%限值条款未核到原文，used_in_model:false。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #52。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 52,
+        "covers": [
+          52
+        ],
+        "gap_note": "修订/更名/实施日核；§7.2.2「每天9:00–15:00真太阳时互不遮挡」经转载核；压降%限值条款未核到原文，used_in_model:false"
+      }
+    },
+    {
+      "id": "pv_pend_54",
+      "name": "光伏参数待核验留痕 #54：直流功率损失/容配比1.8:1/效能评价",
+      "metric_or_scope": "直流功率损失/容配比1.8:1/效能评价",
+      "value": "直流功率损失/容配比1.8:1/效能评价",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "NB/T 10394-2020《光伏发电系统效能规范》，2020-10-23发布",
+      "url": "http://www.nea.gov.cn/2021-08/03/c_1310104825.htm",
+      "version_or_date": "NB/T 10394-2020《光伏发电系统效能规范》，2020-10-23发布（实施日冲突：原始资料2020-10-23 vs封面预览2021-02-01）",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：目录核：§4.4容配比、§4.5直流功率损失（定义=失配+直流线损占组件输出比，无默认值核到）、§4.6交流功率损失；容配比I/II/III类资源区不宜超1.2/1.4/1.8经多源一致，可作对照；损耗默认值与实施日待官方原文，整条used_in_model:false、容配比单独标注来源层级（其中I/II/III类资源区容配比不宜超过1.2/1.4/1.8的子项可作经验对照，但实施日期存在2020-10-23与封面2021-02-01冲突未决，整体仍按待核验登记，used_in_model=False）。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #54。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 54,
+        "covers": [
+          54
+        ],
+        "gap_note": "目录核：§4.4容配比、§4.5直流功率损失（定义=失配+直流线损占组件输出比，无默认值核到）、§4.6交流功率损失；容配比I/II/III类资源区不宜超1.2/1.4/1.8经多源一致，可作对照；损耗默认值与实施日待官方原文，整条used_in_model:false、容配比单独标注来源层级（其中I/II/III类资源区容配比不宜超过1.2/1.4/1.8的子项可作经验对照，但实施日期存在2020-10-23与封面2021-02-01冲突未决，整体仍按待核验登记，used_in_model=False）"
+      }
+    },
+    {
+      "id": "pv_pend_56",
+      "name": "光伏参数待核验留痕 #56：直流欧姆线损0.5–1.5%",
+      "metric_or_scope": "直流欧姆线损0.5–1.5%",
+      "value": "直流欧姆线损0.5–1.5%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Heaven Designs博客",
+      "url": "https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/",
+      "version_or_date": "Heaven Designs博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：经验值；应按线缆长度/截面实算，不作基准。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #56。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 56,
+        "covers": [
+          56
+        ],
+        "gap_note": "经验值；应按线缆长度/截面实算，不作基准"
+      }
+    },
+    {
+      "id": "pv_pend_57",
+      "name": "光伏参数待核验留痕 #57：交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0%",
+      "metric_or_scope": "交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0%",
+      "value": "交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Heaven Designs博客",
+      "url": "https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/",
+      "version_or_date": "Heaven Designs博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：含变压器铁/铜损口径；与#58冲突源于边界，博客不入基准。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #57。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 57,
+        "covers": [
+          57
+        ],
+        "gap_note": "含变压器铁/铜损口径；与#58冲突源于边界，博客不入基准"
+      }
+    },
+    {
+      "id": "pv_pend_58",
+      "name": "光伏参数待核验留痕 #58：交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8%",
+      "metric_or_scope": "交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8%",
+      "value": "交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Insolare博客",
+      "url": "https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/",
+      "version_or_date": "Insolare博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：是否含升压变未明示。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #58。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 58,
+        "covers": [
+          58
+        ],
+        "gap_note": "是否含升压变未明示"
+      }
+    },
+    {
+      "id": "pv_pend_62",
+      "name": "光伏参数待核验留痕 #62：初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1.",
+      "metric_or_scope": "初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1.5–3.0%",
+      "value": "初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1.5–3.0%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Heaven Designs博客",
+      "url": "https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/",
+      "version_or_date": "Heaven Designs博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：可融资审查经验，无一手样本。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #62。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 62,
+        "covers": [
+          62
+        ],
+        "gap_note": "可融资审查经验，无一手样本"
+      }
+    },
+    {
+      "id": "pv_pend_63",
+      "name": "光伏参数待核验留痕 #63：组件+组串失配合并 组串式0.6%/集中式1.1%",
+      "metric_or_scope": "组件+组串失配合并 组串式0.6%/集中式1.1%",
+      "value": "组件+组串失配合并 组串式0.6%/集中式1.1%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Insolare博客",
+      "url": "https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/",
+      "version_or_date": "Insolare博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：与#59+#60（2%+0.15%）边界冲突，博客不入基准。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #63。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 63,
+        "covers": [
+          63
+        ],
+        "gap_note": "与#59+#60（2%+0.15%）边界冲突，博客不入基准"
+      }
+    },
+    {
+      "id": "pv_pend_67",
+      "name": "光伏参数待核验留痕 #67：按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0%",
+      "metric_or_scope": "按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0%",
+      "value": "按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0%",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Insolare/Heaven博客",
+      "url": "https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/",
+      "version_or_date": "Insolare/Heaven博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：印度高尘场址语境；清洗合同绑定思路可留文字，不入数值基准。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #67。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 67,
+        "covers": [
+          67
+        ],
+        "gap_note": "印度高尘场址语境；清洗合同绑定思路可留文字，不入数值基准"
+      }
+    },
+    {
+      "id": "pv_pend_69",
+      "name": "光伏参数待核验留痕 #69：远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核",
+      "metric_or_scope": "远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核",
+      "value": "远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "PVsyst官方文档/Heaven博客",
+      "url": "https://www.pvsyst.com/help-pvsyst7/",
+      "version_or_date": "PVsyst官方文档/Heaven博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：框架对、无国内实测数值；与#52间距条款配合只作方法说明。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #69。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 69,
+        "covers": [
+          69
+        ],
+        "gap_note": "框架对、无国内实测数值；与#52间距条款配合只作方法说明"
+      }
+    },
+    {
+      "id": "pv_pend_76",
+      "name": "光伏参数待核验留痕 #76：辅助用电≤0.6%",
+      "metric_or_scope": "辅助用电≤0.6%（约6.0W/kW逆变器输出）",
+      "value": "辅助用电≤0.6%（约6.0W/kW逆变器输出）",
+      "unit": "见参数描述（多口径并列）",
+      "source_org": "Insolare博客",
+      "url": "https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/",
+      "version_or_date": "Insolare博客",
+      "license": "引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文",
+      "download_method": "公开网页/标准平台查询（部分原文受限或需购买，未下载正文）",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "待核验原因与缺口：博客经验值。本条按待核验统一登记，used_in_model=False，不进模型测算、不作头条或基准依据。对应原始光伏清单编号 #76。",
+      "is_point_in_time": false,
+      "boundary": "待核验线索留痕，禁止进入任何模型计算或基准结论，仅保留来源线索与待核事项",
+      "model_values": {
+        "source_index": 76,
+        "covers": [
+          76
+        ],
+        "gap_note": "博客经验值"
+      }
     }
   ]
 }

@@ -823,7 +823,7 @@ def build_operating_value_from_eval(cfg: ProjectEvalConfig) -> tuple[float, floa
     return s0, strike
 
 
-def build_round2_excel_bytes(
+def build_tax_copula_excel_bytes(
     after_tax_annual: pd.DataFrame,
     copula_curve: pd.DataFrame,
     option_exercise_dist: pd.DataFrame,
@@ -868,7 +868,7 @@ def build_round2_excel_bytes(
     return buf.getvalue()
 
 
-def build_round2_markdown_report(
+def build_tax_copula_markdown_report(
     after_tax_summary: dict,
     copula_summary: dict,
     option_summary: dict,

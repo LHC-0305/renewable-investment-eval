@@ -1,4 +1,4 @@
-"""Round-4 P5 向量化 IRR（Horner + Descartes 多根守卫）性能与正确性基准。"""
+"""vector_irr P5 向量化 IRR（Horner + Descartes 多根守卫）性能与正确性基准。"""
 
 from __future__ import annotations  # noqa: E402
 
@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-JSON_PATH = ROOT / "docs" / "round4_benchmark_results.json"
-PNG_PATH = ROOT / "docs" / "images" / "round4_performance_benchmark.png"
+JSON_PATH = ROOT / "docs" / "vector_irr_benchmark_results.json"
+PNG_PATH = ROOT / "docs" / "images" / "vector_irr_performance.png"
 README_PATH = ROOT / "README.md"
-START_MARK = "<!-- ROUND4_BENCHMARK_SECTION_START -->"
-END_MARK = "<!-- ROUND4_BENCHMARK_SECTION_END -->"
+START_MARK = "<!-- VECTOR_IRR_BENCHMARK_SECTION_START -->"
+END_MARK = "<!-- VECTOR_IRR_BENCHMARK_SECTION_END -->"
 
 
 def _clean(obj: Any) -> Any:
@@ -107,7 +107,7 @@ def _median(xs: list[float]) -> float:
 
 
 def _upsert_readme(text: str, block: str) -> str:
-    """幂等替换或追加 README 中的 Round-4 基准区块（保持 LF 换行）。"""
+    """幂等替换或追加 README 中的 vector_irr 基准区块（保持 LF 换行）。"""
     text = text.replace("\r\n", "\n")
     if START_MARK in text and END_MARK in text:
         i = text.index(START_MARK)
@@ -145,12 +145,12 @@ def _check_common(render_section_fn) -> list[str]:
     res = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     rm = README_PATH.read_text(encoding="utf-8")
     if START_MARK not in rm or END_MARK not in rm:
-        errs.append("README 缺少 ROUND4_BENCHMARK 区块标记")
+        errs.append("README 缺少 VECTOR_IRR_BENCHMARK 区块标记")
     else:
         i = rm.index(START_MARK)
         j = rm.index(END_MARK) + len(END_MARK)
         if rm[i:j] != render_section_fn(res):
-            errs.append("README Round-4 基准区块与 JSON 重渲染结果不一致")
+            errs.append("README vector_irr 基准区块与 JSON 重渲染结果不一致")
     if PNG_PATH.stat().st_size < 10_000:
         errs.append(f"PNG 文件过小（{PNG_PATH.stat().st_size} 字节）")
     return errs
@@ -261,14 +261,14 @@ def _run_bench() -> dict[str, Any]:
 
 
 def _render_section(res: dict[str, Any]) -> str:
-    """渲染 P5 README Round-4 区块。"""
+    """渲染 P5 README vector_irr 区块。"""
     c = res["conv_20k"]
     t = res["triple_root_guard"]
     lines = [
         START_MARK,
         "## 向量化 IRR 数值稳定性与性能基准：Horner 求值与多根守卫",
         "",
-        f"> **口径声明**：{res['data_label']}。基准环境：{res['env']['logical_cpus']} 逻辑核、Python {res['env']['python']}、NumPy {res['env']['numpy']}，3 次重复取中位数（原始秒数在 `docs/round4_benchmark_results.json`）。",
+        f"> **口径声明**：{res['data_label']}。基准环境：{res['env']['logical_cpus']} 逻辑核、Python {res['env']['python']}、NumPy {res['env']['numpy']}，3 次重复取中位数（原始秒数在 `docs/vector_irr_benchmark_results.json`）。",
         "",
         "### 1. 修复真实数值缺陷：旧向量化版漏掉了标量版的多根拒报守卫",
         "- 标量 `irr_bisect` 对正根不唯一的非常规现金流会拒报 `None`，但旧 `irr_vectorized` 只在固定区间二分，**完全没有交叉数检查**。",
@@ -285,11 +285,11 @@ def _render_section(res: dict[str, Any]) -> str:
         "- **算法要点**：用 Descartes 非零变号规则 `< 2` 直接跳过 600 点符号扫描；仅对变号数 `>= 2` 的行逐行精确重放标量版的几何网格交叉检查；"
         "二分内层以 `x = 1/(1+r)` 的 Horner 递推替代 `np.power(1+r, t)` 矩阵幂运算。",
         "",
-        "![向量化 IRR 性能基准](docs/images/round4_performance_benchmark.png)",
+        "![向量化 IRR 性能基准](docs/images/vector_irr_performance.png)",
         "",
         "```bash",
-        "python scripts/export_round4_benchmark.py",
-        "python scripts/export_round4_benchmark.py --check",
+        "python scripts/export_vector_irr_benchmark.py",
+        "python scripts/export_vector_irr_benchmark.py --check",
         "```",
         END_MARK,
     ]
@@ -390,7 +390,7 @@ def main() -> int:
         for e in errs:
             print("[FAIL]", e)
         if not errs:
-            print("[OK] P5 Round-4 基准 JSON / README / PNG 离线一致性通过。")
+            print("[OK] 向量化 IRR 基准 JSON / README / PNG 离线一致性通过。")
         return 1 if errs else 0
     res = _clean(_run_bench())
     _write_json_png_readme(res, _render_png, _render_section)
@@ -399,7 +399,7 @@ def main() -> int:
         print("[FAIL]", e)
     if not errs:
         print(
-            "[OK] P5 Round-4 基准已写出：20k 提速",
+            "[OK] 向量化 IRR 基准已写出：20k 提速",
             round(res["conv_20k"]["speedup"], 2),
             "多根不一致旧/新",
             res["triple_root_guard"]["legacy_vs_scalar_mismatch"],

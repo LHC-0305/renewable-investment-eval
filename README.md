@@ -170,7 +170,7 @@ $$\mathrm{LC}_i = \underbrace{\frac{\mathrm{capex}_i + \mathrm{PV}_{\mathrm{运�
 | 初始单位造价 CAPEX | 3.20 元/W（16,000 万元） | 3.50 元/W（17,500 万元） | 1.20 元/Wh（2,400 万元） |
 | 年运维 OM（首年） | 40 元/(kW·年) → 200 万元 | 40 元/(kW·年) → 200 万元 | 10 元/(kWh·年) → 20 万元 |
 | 折现率（全投资 / 资本金） | 6% / 8% | 6% / 8% | 6% / 8% |
-| 融资结构（三情景一致） | 贷款 70%，年利率 3.6%，10 年等额本息 | 同左 | 同左 |
+| 融资结构（三情景一致） | 贷款 70%（界面贷款比例滑块可调范围 0%–95%，与后端模型校验约束一致），年利率 3.6%，10 年等额本息 | 同左 | 同左 |
 | 蒙特卡洛设定 | 三角分布 N=2000，seed=42 | 同左 | 同左 |
 
 （参数增长率默认均为 `0%`，残值率默认均为 `0%`；界面侧边栏全部可改。预设切换时自动载入该预设的默认参数，随后手动微调滑块不会被覆盖。）
@@ -401,7 +401,7 @@ renewable-investment-eval/
 │   └── benchmark.py               # 生成 README 全部基准表格、图表与校验字符串的单一事实源
 ├── scripts/
 │   ├── export_readme_figures.py   # 导出 PNG/JSON/MD 或执行 --check 离线一致性核验
-│   ├── export_round2_deepening.py # 深化模块导出（2 张新 PNG + round2_results.json + README 区块）与纯标准库 --check
+│   ├── export_tax_copula_deepening.py # 深化模块导出（2 张新 PNG + tax_copula_deepening_results.json + README 区块）与纯标准库 --check
 │   ├── smoke_streamlit.py         # 纯标准库 HTTP 冒烟测试（验证真实 streamlit run 拉起并返回 200）
 │   ├── start_windows.ps1          # Windows 一键启动辅助
 │   └── start_unix.sh              # Linux/macOS 一键启动辅助
@@ -435,7 +435,7 @@ renewable-investment-eval/
 - **蒙特卡洛与敏感性（`test_montecarlo_sensitivity.py`）**：同种子逐值可复现、异种子不同、三角分布上下限与均值 4σ 检验、正态 `CV=0` 严格退化为确定性结果（含压力情景）、对称三角分布 `E[NPV] == 确定性 NPV`、非对称造价众数偏移解析对账、储能 LCOS 利用率摊薄单调性、龙卷风解析跨度与二维矩阵线性差。
 - **导出与图表（`test_export_and_plots.py`）**：CSV BOM 与公式注入防护、Excel 6 表结构与数值单元格求和对账、HTML 防 XSS 与两次生成字节级一致、HTML 内嵌 PNG 块级解析验证（无 `tIME` 时间戳块、`tEXt` 含指定 `Software`）、HTML 导出后无 matplotlib 图句柄泄漏、多资产与零贷款情景零中文字体缺字警告。
 - **界面端到端（`test_app_ui.py`）**：7 个真实 `AppTest` 场景——默认光伏 KPI 与导出按钮数量、调电价及融资解耦（改贷款比例/还款方式全投资 NPV·IRR 纹丝不动）、三预设双向切换与状态重置、0 利率贷款与满寿命期限边界、正态 `CV=0` 实时收敛到确定性 NPV、二维矩阵同字段中文警告不崩溃、第 5 页签税率归零退化与 Copula/实物期权交互及 7 导出按钮。
-- **深化模块测试（`test_round2_tax_copula_option.py`）**：正态 CDF/逆 CDF/三角逆 CDF 精度、税率 0 严格退化税前、折旧与利息税盾手算、亏损 FIFO 与 5 年到期失效手算、三免三减半税率节奏、Copula 闭式均值方差 5σ 对账与量价负相关均值蚕食/波动对冲方向、S_0−K 与税前 NPV 锚定、LSM σ=0 机器精度穷举极限、样本外 LSM 对细分网格 CRR 精确基准交叉验证、波动率/行权窗口单调性、内存 Excel/Markdown 报告解析与 `--check` 离线复算。
+- **深化模块测试（`test_tax_copula_option.py`）**：正态 CDF/逆 CDF/三角逆 CDF 精度、税率 0 严格退化税前、折旧与利息税盾手算、亏损 FIFO 与 5 年到期失效手算、三免三减半税率节奏、Copula 闭式均值方差 5σ 对账与量价负相关均值蚕食/波动对冲方向、S_0−K 与税前 NPV 锚定、LSM σ=0 机器精度穷举极限、样本外 LSM 对细分网格 CRR 精确基准交叉验证、波动率/行权窗口单调性、内存 Excel/Markdown 报告解析与 `--check` 离线复算。
 - **一致性与仓库卫生（`test_readme_and_consistency.py`）**：核心包零 `streamlit` 导入、公开函数 docstring 完整、6 项依赖与真实 import 对齐、README 54 项校验串+6 表+7 对账行逐字匹配、测试数量动态核对（本测试运行收集到的测试数必须与 README 声明一致）、无敏感文件与本机用户绝对路径。
 
 GitHub Actions 在 Python `3.10 / 3.11 / 3.12` 上自动执行 `ruff check`、`ruff format --check`、`pytest -q`、两个 examples、`--check` 一致性核验以及 `scripts/smoke_streamlit.py` 真实服务冒烟（CI 安装 `fonts-noto-cjk` 确保 Linux 中文字体不缺字；`--check` 对字符串和 Markdown 表采用逐字符精确比对，对原始浮点采用 `rel_tol=1e-10` 容差吸收跨平台 BLAS 末位舍入差异）。
@@ -476,7 +476,7 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 
 ## 储能公开成本依据、国际 LCOS 对照与两轨边界
 
-`renew_eval/sensitivity.py`（SHA-256：`25e64bb49f4925b96bbe9a66819e54795c119dba9fad822562175a5416cae2d7`）新增公开锚点敏感性函数（**不修改默认 `PRESET_BESS_BASE` 演示参数**，默认 1.20 元/Wh、RTE 0.88、演示 OM 10 元/kWh·年与容量年衰减 2% 保持可复算基线），所有对照函数均通过同一税前全投资现金流引擎 `metrics.evaluate` 计算。
+`renew_eval/sensitivity.py`（SHA-256：`b0c38413e62d67174e3a1980b7fe8ee6c3eedea7a1ecfb1c3ed0e21ff849a6a6`）新增公开锚点敏感性函数（**不修改默认 `PRESET_BESS_BASE` 演示参数**，默认 1.20 元/Wh、RTE 0.88、演示 OM 10 元/kWh·年与容量年衰减 2% 保持可复算基线），所有对照函数均通过同一税前全投资现金流引擎 `metrics.evaluate` 计算。
 
 ### 1. 运维与补容二选一（禁止叠加）与公开造价锚点敏感性
 
@@ -505,7 +505,7 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 | Lazard LCOS v11.0（July 2026） | 100 MW 4h **Unsubsidized LCOS $210–292/MWh**（2h $215–414/MWh） | 100 MW 独立公用事业储能（4h / 2h） | LCOS 模型含往返效率与损耗假设 | Lazard 模型（美元计价、含美国项目融资假设） | 2026 年 7 月版模型币值 | **不含 ITC 补贴**；分子**含充电成本**（原表充电价假设 $0.04/kWh），运维项含 O&M, Warranty & Augmentation |
 | BNEF LCOE 2026（2026-02-18 发布） | 全球 4h 电池项目基准 LCOS **$78/MWh**（2025 年度值，同比 -27%，real 2025$） | 全球 4h 电池储能项目加权平均 | BNEF 项目平准化成本模型 | 全球基准（按市场项目） | real 2025$（2025 年度成本） | 图注明确**不含补贴与税收抵免**（Subsidies and tax credits are excluded） |
 
-> **NREL “334” 勘误与不可比声明**：任务材料转述的 NREL 334 美元/kWh，经 NREL ATB 2025 官网图 1 与官方 Workbook（Energy $234.01/kWh×4h + Power $361.34/kW = $1,297.38/kW，除以 4 = **$324.345/kWh**）双重核验，官方原值为 **$324/kWh（精确 $324.345）**，本仓采用官方实证值并在此公开勘误。上述三项在地域（美国/模型口径/全球加权）、WACC 与融资成本（BNEF 按最新市场融资估计，Lazard 自有资本成本假设）、币值年份（2023$ / 2026 模型币值 / real 2025$）、物理边界（$/kWh 投资 vs $/MWh 平准化成本）及充电与补贴处理上均不同，**不可直接比较大小或简单汇率折算作为项目收益承诺**。Lazard、BNEF、CNESA 数值仅引用并署名，不在本仓分发其原始报告或数据包。
+> **NREL “334” 币值年份/版本口径并列与不可比声明**：部分转述材料出现的 NREL 334 美元/kWh，可能与 NREL ATB 2025 官方 Workbook（2025_v2，币值年份 2023 年美元）对应不同币值年份或版本口径（未逐项核对应原页），不作错值定性；官方 Workbook 2024 Moderate 4h 口径经 Energy $234.01/kWh×4h + Power $361.34/kW = $1,297.38/kW 折算为 **$324.345/kWh**（官网图 1 取整 **$324/kWh**），两者在此并列说明差异来源。国际对照采用官方原页实证值 $324.345/kWh。
 
 ### 3. 江苏单站收益结构示例与代理/零售两轨边界
 
@@ -517,6 +517,15 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 
 ---
 
+### 光伏行业参数对照与边界数据（不进模型基准）
+
+本仓 manifest 新增光伏行业对照组条目（`used_in_model` 全部为 `false`），用于衰减上限、温度系数经验区间、失效分级与官方标准限值对照，**不改变本仓默认 EPC、衰减率、RTE 或头条 NPV/IRR**：
+
+- **工信部 2024 年本规范条件（公告 2024 年第 33 号）属引导性文件，不具有行政审批前置性和强制性**：P 型首年≤2%/后续≤0.55%/25 年≤15%、N 型首年≤1%/后续≤0.4%/25 年≤11% 为衰减上界参考；组件/逆变器质保（≥25 年/≥12 年、≥5 年）为鼓励条款。
+- **GB/T 39857-2021《光伏发电效率技术规范》限值组**（`pv_gbt39857_limits`，现行标准）：单晶首年≤3%/后续≤0.7%、串并联平均失配率≤2%、组串一致性偏差≤5%、分段线缆损耗≤2% 等为标准限值对照而非电站典型运行值；其中单晶首年 3% 为早期标准口径，**不替换**现行 N 型衰减对照区间（N 型首年≤1%）。
+- **IEA-PVPS 积灰与失效分级对照**：全球积灰均值趋势 4–7% 及 2018/2023 历史时点口径（`pv_iea_soiling_global`，2023 为当时预测值，禁止重复叠加）仅作宏观对照；T13-30:2025 失效严重度五级阈值（`pv_iea_pvps_t13_30_severity`）按分级表区间理解。
+- **废止标准边界**：GB/T 6495.4-1996 经国家标准全文公开系统官方元数据核实为“废止”状态，不作现行 I-V 修正方法依据入仓。
+
 ## 10. 数据性质与许可
 
 - 本项目所有内置预设电价、造价、运维、融资利率、折现率与概率分布参数均为**示例测算参数**（非特定项目可研报告、非电网或政府官方电价文件、非银行实时贷款报价），仅用于演示与教学建模方法，不构成任何真实项目的投资建议。
@@ -524,7 +533,7 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 
 ---
 
-<!-- ROUND2_SECTION_START -->
+<!-- TAX_COPULA_SECTION_START -->
 
 <!-- BEGIN:DATA_SOURCE_TABLE -->
 <!-- 本表由 scripts/verify_data_sources.py 根据 docs/data_sources.json 自动生成，请勿手改。 -->
@@ -533,29 +542,75 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 
 | 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 首屏默认基准：光伏·标准集中式（税前全投资口径，演示参数） | 基准 CAPEX 16000 万元、首年电费收入 2000 万元、运维 200 万元、全投资 NPV 5887.76 万元、IRR 9.73%（5887.76 万元（税前全投资 NPV）） | v0.1 当前基准快照 | MIT License（模型演示参数计算结果，非收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/docs/benchmark_results.json) | 运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算 |
-| 税前主模型与税后扩展模块并存边界 | 首屏为税前全投资基准；第 10 节深化模块章节含所得税、折旧与融资后的税后/资本金扩展 | v0.1 并存口径说明 | MIT License（方法口径说明） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md) | 阅读 README 首屏说明块及第 10 节扩展模块 |
-| 现金流手算微缩验证例（可手算复算） | 初始投资100万元、第1与第2年净现金流各60万元、折现率10% 的 NPV 与 IRR（4.132231 万元（折现率 10% 下的 NPV）） | v0.1 公式对账标准例 | MIT License（标准教学对账算例） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect |
-| 电力中长期市场基本规则（发改能源规〔2025〕1656号，行业制度背景） | 电价市场化形成与中长期交易规则演进背景（不作为具体电价数值输入）（1656号 文号） | 成文落款 2025-12-17，官网发布 2025-12-26，自 2026-03-01 起施行（有效期 5 年） | 政府公开规范性文件 | 已复核 | 否 | [原页](https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html) | 官方通知页正文阅读，或下载通知附件 PDF 直链 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/P020251226622166557290.pdf （另有 OFD 附件链接于同页） |
+| 首屏默认基准：光伏·标准集中式（税前全投资口径，演示参数） | 基准 CAPEX 16000 万元、首年电费收入 2000 万元、运维 200 万元、全投资 NPV 5887.76 万元、IRR 9.73%｜5887.76 | v0.1 当前基准快照 | MIT License（模型演示参数计算结果，非收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/docs/benchmark_results.json) | 运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算 |
+| 税前主模型与税后扩展模块并存边界 | 首屏为税前全投资基准；第 10 节深化模块章节含所得税、折旧与融资后的税后/资本金扩展 | 模型当前口径并存说明（非特定政策时点） | MIT License（方法口径说明） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md) | 阅读 README 首屏说明块及第 10 节扩展模块 |
+| 现金流手算微缩验证例（可手算复算） | 初始投资100万元、第1与第2年净现金流各60万元、折现率10% 的 NPV 与 IRR｜4.132231 | v0.1 公式对账标准例 | MIT License（标准教学对账算例） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect |
+| 电力中长期市场基本规则（发改能源规〔2025〕1656号，行业制度背景） | 电价市场化形成与中长期交易规则演进背景（不作为具体电价数值输入）｜1656号 | 成文落款 2025-12-17，官网发布 2025-12-26，自 2026-03-01 起施行（有效期 5 年） | 政府公开规范性文件 | 已复核 | 否 | [原页](https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html) | 官方通知页正文阅读，或下载通知附件 PDF 直链 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/P020251226622166557290.pdf （另有 OFD 附件链接于同页） |
 | 绿证 / 绿电环境溢价外部市场单价（未核线索） | 外部调研材料提及的绿色电力证书交易价格或环境溢价单价 | 时点价格随交易日变化（本次未指定已核交易日） | 须以官方电力交易/绿证交易平台行情页为准 | 待核验 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md) | 人工访问官方交易平台核对具体交易日行情 |
-| 负结果记录：折现率高于 IRR 时 NPV 转负（资本成本约束边界） | 同一现金流 [-100, 60, 60] 万元，当折现率从 10% 升至 15%（高于 IRR=13.0662%）时，手算 NPV 转为负值 -2.4575 万元（-2.4575 万元（r=15% 下的 NPV）） | v0.1 | MIT License（手算负结果演示例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 npv(0.15, [-100, 60, 60]) |
-| 硬负结果：光伏低电价高造价压力预设（NPV −2,750.02 万元、动态回收期未收回、最小 DSCR 0.78） | 触发条件：光伏电价降至 0.24 元/kWh、单位造价升至 3.50 元/W、年利用小时降至 1,180 h（预设名“光伏·低电价高造价压力情景（示例）”）；模型评估方法：25 年全投资现金流折现与等额本息债务覆盖测算；结果：全投资 NPV -2,750.016609 万元（约 -2,750.02 万元）、IRR 4.24%、最小 DSCR 0.78 倍（<1 无法足额覆盖本息）、动态回收期 None（全期未收回）、蒙特卡洛 NPV<0 概率 96.60%（-2750.016608705949 万元（全投资 NPV）） | 当前版本模型与 docs/benchmark_results.json 冻结基准一致 | MIT License（演示参数压力情景负结果，非收益预测或投资建议） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/config.py) | 代码内置模型；单次复算：python3 -c "from renew_eval.config import make_preset; from renew_eval.metrics import evaluate; r=evaluate(make_preset('光伏·低电价高造价压力情景（示例）')); print(r.metrics['project_npv_wan'])"；全基准复算脚本 python3 scripts/export_readme_figures.py |
-| CNESA 2025-10 储能 EPC 中标均价（RE） | CNESA 2025 年 10 月储能 EPC 中标均价：4h 791.4 元/kWh（573.9–993.8）、2h 1061.9 元/kWh（512.1–1573.7）（4h EPC 791.4（573.9–993.8）、2h EPC 1061.9（512.1–1573.7）元/kWh） | 2025-11-07（2025年10月月度中标均价发布日，统计期2025-10） | CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发其原始数据包或数据库 | 已复核 | 否 | [原页](https://www.cnesa.org/information/detail/?column_id=2&id=7603) | curl 下载 CNESA 官网页面 HTML 核对发布日期与区间数值 |
-| CNESA 2025-10 储能系统设备中标均价（RE） | CNESA 2025 年 10 月储能系统设备中标均价：4h 系统 601.7 元/kWh（411.8–830.0）、2h 576.7（499.75–710.2），含构网溢价注记（4h 系统 601.7（411.8–830.0）、2h 576.7 元/kWh） | 2025-11-07（2025年10月月度中标均价发布日，统计期2025-10） | CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发原始数据包 | 已复核 | 否 | [原页](https://www.cnesa.org/information/detail/?column_id=2&id=7603) | curl 下载 CNESA 官网页面 HTML 核对 |
-| CESA 2024 储能 EPC 历史时序均价（转载待核验） | CESA 2024 储能 EPC 中标加权均价 1.175 元/Wh、4h 均价 1.023 元/Wh（储能中国网转载层级，未核 CESA 原始发布页）（2024 加权 1.175 元/Wh、4h 1.023 元/Wh（转载待核验）） | 2026-12-29（转载页核对日期，CESA 统计年份为2024年） | 行业媒体公开报道，引用数值并注明转载与 CESA 归属，不分发原表 | 待核验 | 否 | [原页](https://www.escn.com.cn/news/show-2095311.html) | curl 带浏览器 UA 访问转载页核对 1.175/1.023 字样 |
-| BNEF 2026 中国交钥匙价格与 2036 预测 | BNEF 2026 储能成本调研（2026-12-09 发布）：中国交钥匙均价 75 美元/kWh、全球均价 109、4h 全球 108；2036 中国 4h 交钥匙预测 48 美元/kWh（远期预测）（中国交钥匙 75、2036 预测 48 美元/kWh） | 2026-12-09（BNEF 官网文章 meta 发布日期） | BloombergNEF 公开网页摘要，仅引用数值并署名 BNEF，不分发完整报告或原始数据表 | 已复核 | 否 | [原页](https://about.bnef.com/insights/commodities/energy-storage-costs-2026/) | curl 下载 BNEF 官网 HTML 核对 meta 发布时间与正文数值 |
-| NREL ATB 2025 公用事业储能 CAPEX 与 FOM 基准 | NREL ATB 2025（2024 年 4h 公用事业电池全口径隔夜 CAPEX）官网图 1 标 $324/kWh，官方 Workbook Moderate 2024 精确折算 $324.345/kWh（2023$ 币值）；RTE 85%、寿命 15 年、FOM 4% 含补容（2024 4h 全口径 CAPEX $324.345/kWh（网页取整 $324，2023$） 美元/kWh（2023$）） | v0.1.0（NREL ATB 2025 年度版本） | NREL 公开技术报告数据，仅引用数值并注明 NREL ATB 2025，不重新分发官方 Excel 工作簿 | 已复核 | 否 | [原页](https://atb.nrel.gov/electricity/2025/utility-scale_battery_storage) | 下载 NREL ATB 2025 官网 HTML 与官方 2025 Workbook Excel 双重核对 |
-| Lazard LCOS v11.0（2026年7月版） | Lazard Levelized Cost of Storage v11.0（2026 LCOE+ 报告，2026 年 7 月）：100MW/4h 独立储能 Unsubsidized LCOS 210–292 美元/MWh（2h 215–414 美元/MWh）（4h 210–292（2h 215–414）美元/MWh（不含补贴 ITC）） | July 2026（Lazard LCOE+ 2026 报告发布年月，LCOS Version 11.0） | Lazard 公开报告摘要数值引用并署名 Lazard，不复制分发原报告 PDF 文件 | 已复核 | 否 | [原页](https://www.lazard.com/media/kcfconhf/lazards-lcoeplus_vf.pdf) | 下载官方 PDF 并用 pdftotext 提取 LCOS v11.0 原表核对 |
-| BNEF 2026 全球 4h 储能基准 LCOS | BloombergNEF《Levelized Cost of Electricity 2026》新闻稿（2026-02-18）：全球 4h 电池项目基准 LCOS 降至 78 美元/MWh（2025 年度值，同比 -27%，real 2025$ 币值，不含补贴与税收抵免）（全球 4h 基准 78 美元/MWh（real 2025$，不含补贴税抵）） | 2026-02-18（BNEF 官方新闻稿发布日期，对应2025年度全球基准成本） | BloombergNEF 官方新闻稿公开内容，仅引用数值并署名 BNEF，不分发原报告数据包 | 已复核 | 否 | [原页](https://about.bnef.com/insights/clean-energy/battery-storage-costs-hit-record-lows-as-costs-of-other-clean-power-technologies-increased-bloombergnef/) | 网页正文提取工具读取官方新闻稿全文核对原句与图注 |
-| 中电联 2025 储能效率转载参考（待核验） | 中电联统计转载：2025 年转换效率 89.23%（14,991/16,796 GWh）、电网侧综合效率 82.21%（7,254/8,823 GWh）、年均循环约 299 次/年（未核中电联官网原文）（89.23%（转换）/ 82.21%（电网侧综合），299 次/年（转载） %、次/年） | v0.1.0（pyproject 0.1） | 转载媒体公开报道，引用数值并注明转载与中电联统计归属，不分发原报告 | 待核验 | 否 | [原页](https://www.china5e.com/news/news-1205831-1.html) | curl 下载 china5e.com 转载文章正文核对 89.23/82.21/2725 字样 |
-| 江苏单站收益结构示例（2025，转载待核验） | 江苏某 100MW/200MWh 独立储能电站 2025 年收益结构（转载中电联摘要）：总收益 2,725 万元 = 价差 1,290 + 容量租赁 730 + 顶峰补贴 705 万元，补贴单价由 0.5 退坡至 0.3 元/kWh（总 2,725 万元（价差 1,290 / 租赁 730 / 补贴 705） 万元（年度收益）、元/kWh） | 2026-12-29（转载页核对日期，案例统计年度为2025年） | 转载媒体公开报道，引用结构比例并注明来源与案例边界，不分发原始统计表 | 待核验 | 否 | [原页](https://www.china5e.com/news/news-1205831-1.html) | curl 下载转载页正文核对 2725 与 1290 等分项数值 |
-| 江苏 426 号分时规则与代理/零售两轨背景 | 苏发改价格发〔2025〕426 号（2025-06-01 起执行）：江苏工商业分时电价官方规则（两部制峰平段+80%/谷-65%，基数为工商业用户购电价格平段）；零售用户合同电价不受 426 锁定（代理购电轨执行政府分时浮动；零售轨按零售合同 政策规则（分时浮动基数）） | 2025-04-30（江苏省发改委官网发布日期，文号苏发改价格发〔2025〕426号） | 中国政府公开发布的政策文件，仅引用文号与政策规则要点，政府公文不附商业再分发许可 | 已复核 | 否 | [原页](https://fzggw.jiangsu.gov.cn/art/2025/4/30/art_284_11557001.html) | 下载江苏省发改委官方原页 HTML 核对正文与分时浮动表 |
-| 发改价格〔2025〕136 号新能源上网电价改革背景 | 发改价格〔2025〕136 号：深化新能源上网电价市场化改革，新能源上网电量原则上全部入市，建立可持续发展价格结算机制（区分存量与增量）（新能源上网电量原则上全部入市 + 机制电价结算 政策规则） | v0.1.0（pyproject 0.1） | 中国政府公开发布的政策文件，引用文号与政策规则要点，政府公文不附商业再分发许可 | 已复核 | 否 | [原页](https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20482) | 抓取国家发改委政府信息公开原页全文核对文号与要点 |
+| 负结果记录：折现率高于 IRR 时 NPV 转负（资本成本约束边界） | 同一现金流 [-100, 60, 60] 万元，当折现率从 10% 升至 15%（高于 IRR=13.0662%）时，手算 NPV 转为负值 -2.4575 万元｜-2.4575 | 模型当前口径并存说明（非特定政策时点） | MIT License（手算负结果演示例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 npv(0.15, [-100, 60, 60]) |
+| 硬负结果：光伏低电价高造价压力预设（NPV −2,750.02 万元、动态回收期未收回、最小 DSCR 0.78） | 触发条件：光伏电价降至 0.24 元/kWh、单位造价升至 3.50 元/W、年利用小时降至 1,180 h（预设名“光伏·低电价高造价压力情景（示例）”）；模型评估方法：25 年全投资现金流折现与等额本息债务覆盖测算；结果：全投资 NPV -2,750.016609 万元（约 -2,750.02 万元）、IRR 4.24%、最小 DSCR 0.78 倍（<1 无法足额覆盖本息）、动态回收期 None（全期未收回）、蒙特卡洛 NPV<0 概率 96.60%｜-2750.016608705949 | 当前版本模型与 docs/benchmark_results.json 冻结基准一致 | MIT License（演示参数压力情景负结果，非收益预测或投资建议） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/config.py) | 代码内置模型；单次复算：python3 -c "from renew_eval.config import make_preset; from renew_eval.metrics import evaluate; r=evaluate(make_preset('光伏·低电价高造价压力情景（示例）')); print(r.metrics['project_npv_wan'])"；全基准复算脚本 python3 scripts/export_readme_figures.py |
+| CNESA 2025-10 储能 EPC 中标均价（RE） | CNESA 2025 年 10 月储能 EPC 中标均价：4h 791.4 元/kWh（573.9–993.8）、2h 1061.9 元/kWh（512.1–1573.7）｜4h EPC 791.4（573.9–993.8）、2h EPC 1061.9（512.1–1573.7）元/kWh | 2025-11-07（2025年10月月度中标均价发布日，统计期2025-10） | CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发其原始数据包或数据库 | 已复核 | 否 | [原页](https://www.cnesa.org/information/detail/?column_id=2&id=7603) | curl 下载 CNESA 官网页面 HTML 核对发布日期与区间数值 |
+| CNESA 2025-10 储能系统设备中标均价（RE） | CNESA 2025 年 10 月储能系统设备中标均价：4h 系统 601.7 元/kWh（411.8–830.0）、2h 576.7（499.75–710.2），含构网溢价注记｜4h 系统 601.7（411.8–830.0）、2h 576.7 元/kWh | 2025-11-07（2025年10月月度中标均价发布日，统计期2025-10） | CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发原始数据包 | 已复核 | 否 | [原页](https://www.cnesa.org/information/detail/?column_id=2&id=7603) | curl 下载 CNESA 官网页面 HTML 核对 |
+| CESA 2024 储能 EPC 历史时序均价（转载待核验） | CESA 2024 储能 EPC 中标加权均价 1.175 元/Wh、4h 均价 1.023 元/Wh（储能中国网转载层级，未核 CESA 原始发布页）｜2024 加权 1.175 元/Wh、4h 1.023 元/Wh（转载待核验） | 2026-12-29（转载页核对日期，CESA 统计年份为2024年） | 行业媒体公开报道，引用数值并注明转载与 CESA 归属，不分发原表 | 待核验 | 否 | [原页](https://www.escn.com.cn/news/show-2095311.html) | curl 带浏览器 UA 访问转载页核对 1.175/1.023 字样 |
+| BNEF 2026 中国交钥匙价格与 2036 预测 | BNEF 2026 储能成本调研（2026-12-09 发布）：中国交钥匙均价 75 美元/kWh、全球均价 109、4h 全球 108；2036 中国 4h 交钥匙预测 48 美元/kWh（远期预测）｜中国交钥匙 75、2036 预测 48 美元/kWh | 2026-12-09（BNEF 官网文章 meta 发布日期） | BloombergNEF 公开网页摘要，仅引用数值并署名 BNEF，不分发完整报告或原始数据表 | 已复核 | 否 | [原页](https://about.bnef.com/insights/commodities/energy-storage-costs-2026/) | curl 下载 BNEF 官网 HTML 核对 meta 发布时间与正文数值 |
+| NREL ATB 2025 公用事业储能 CAPEX 与 FOM 基准 | NREL ATB 2025（2024 年 4h 公用事业电池全口径隔夜 CAPEX）官网图 1 标 $324/kWh，官方 Workbook Moderate 2024 精确折算 $324.345/kWh（2023$ 币值）；RTE 85%、寿命 15 年、FOM 4% 含补容｜2024 4h 全口径 CAPEX $324.345/kWh（网页取整 $324，2023$；部分转述 $334/kWh 并列说明币值/版本差异） | v0.1.0（NREL ATB 2025 年度版本） | NREL 公开技术报告数据，仅引用数值并注明 NREL ATB 2025，不重新分发官方 Excel 工作簿 | 已复核 | 否 | [原页](https://atb.nrel.gov/electricity/2025/utility-scale_battery_storage) | 下载 NREL ATB 2025 官网 HTML 与官方 2025 Workbook Excel 双重核对 |
+| Lazard LCOS v11.0（2026年7月版） | Lazard Levelized Cost of Storage v11.0（2026 LCOE+ 报告，2026 年 7 月）：100MW/4h 独立储能 Unsubsidized LCOS 210–292 美元/MWh（2h 215–414 美元/MWh）｜4h 210–292（2h 215–414）美元/MWh（不含补贴 ITC） | July 2026（Lazard LCOE+ 2026 报告发布年月，LCOS Version 11.0） | Lazard 公开报告摘要数值引用并署名 Lazard，不复制分发原报告 PDF 文件 | 已复核 | 否 | [原页](https://www.lazard.com/media/kcfconhf/lazards-lcoeplus_vf.pdf) | 下载官方 PDF 并用 pdftotext 提取 LCOS v11.0 原表核对 |
+| BNEF 2026 全球 4h 储能基准 LCOS | BloombergNEF《Levelized Cost of Electricity 2026》新闻稿（2026-02-18）：全球 4h 电池项目基准 LCOS 降至 78 美元/MWh（2025 年度值，同比 -27%，real 2025$ 币值，不含补贴与税收抵免）｜全球 4h 基准 78 美元/MWh（real 2025$，不含补贴税抵） | 2026-02-18（BNEF 官方新闻稿发布日期，对应2025年度全球基准成本） | BloombergNEF 官方新闻稿公开内容，仅引用数值并署名 BNEF，不分发原报告数据包 | 已复核 | 否 | [原页](https://about.bnef.com/insights/clean-energy/battery-storage-costs-hit-record-lows-as-costs-of-other-clean-power-technologies-increased-bloombergnef/) | 网页正文提取工具读取官方新闻稿全文核对原句与图注 |
+| 中电联 2025 储能效率转载参考（待核验） | 中电联统计转载：2025 年转换效率 89.23%（14,991/16,796 GWh）、电网侧综合效率 82.21%（7,254/8,823 GWh）、年均循环约 299 次/年（未核中电联官网原文）｜89.23%（转换）/ 82.21%（电网侧综合），299 次/年（转载） | v0.1.0（pyproject 0.1） | 转载媒体公开报道，引用数值并注明转载与中电联统计归属，不分发原报告 | 待核验 | 否 | [原页](https://www.china5e.com/news/news-1205831-1.html) | curl 下载 china5e.com 转载文章正文核对 89.23/82.21/2725 字样 |
+| 江苏单站收益结构示例（2025，转载待核验） | 江苏某 100MW/200MWh 独立储能电站 2025 年收益结构（转载中电联摘要）：总收益 2,725 万元 = 价差 1,290 + 容量租赁 730 + 顶峰补贴 705 万元，补贴单价由 0.5 退坡至 0.3 元/kWh｜总 2,725 万元（价差 1,290 / 租赁 730 / 补贴 705） | 2026-12-29（转载页核对日期，案例统计年度为2025年） | 转载媒体公开报道，引用结构比例并注明来源与案例边界，不分发原始统计表 | 待核验 | 否 | [原页](https://www.china5e.com/news/news-1205831-1.html) | curl 下载转载页正文核对 2725 与 1290 等分项数值 |
+| 江苏 426 号分时规则与代理/零售两轨背景 | 苏发改价格发〔2025〕426 号（2025-06-01 起执行）：江苏工商业分时电价官方规则（两部制峰平段+80%/谷-65%，基数为工商业用户购电价格平段）；零售用户合同电价不受 426 锁定｜代理购电轨执行政府分时浮动；零售轨按零售合同 | 2025-04-30（江苏省发改委官网发布日期，文号苏发改价格发〔2025〕426号） | 中国政府公开发布的政策文件，仅引用文号与政策规则要点，政府公文不附商业再分发许可 | 已复核 | 否 | [原页](https://fzggw.jiangsu.gov.cn/art/2025/4/30/art_284_11557001.html) | 下载江苏省发改委官方原页 HTML 核对正文与分时浮动表 |
+| 发改价格〔2025〕136 号新能源上网电价改革背景 | 发改价格〔2025〕136 号：深化新能源上网电价市场化改革，新能源上网电量原则上全部入市，建立可持续发展价格结算机制（区分存量与增量）｜新能源上网电量原则上全部入市 + 机制电价结算 | v0.1.0（pyproject 0.1） | 中国政府公开发布的政策文件，引用文号与政策规则要点，政府公文不附商业再分发许可 | 已复核 | 否 | [原页](https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20482) | 抓取国家发改委政府信息公开原页全文核对文号与要点 |
+| IEC 61215-1:2021 地面光伏组件设计鉴定与定型方法边界（含移除NMOT旧概念说明） | #1：户外衰减率：标准未规定典型值（IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误））；#36：功率温度系数：标准未规定典型值；NMOT测试已移除（IEC 61215-1:2021）｜户外衰减率：标准未规定典型值；功率温度系数：标准未规定典型值；NMOT测试已移除 | IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误）；IEC 61215-1:2021 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://webstore.iec.ch/en/publication/61345) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| GB/T 9535.1/.2-2025 地面用光伏组件设计鉴定和定型国内采标方法边界 | #2：同上（国内采标）（GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021）；#37：同上（国内定型）（GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021））｜同上（国内采标）；同上（国内定型） | GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021；GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=A33BD53E6B625D650788ACB08848EBFD) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部光伏制造行业规范条件（2024年本）P型晶硅组件衰减上限（引导性非强制） | #3：P型晶硅衰减上限 首年≤2%/后续≤0.55%/年/25年≤15%（工信部《光伏制造行业规范条件（2024年本）》§二（五），公告2024年第33号）｜P型晶硅衰减上限 首年≤2%/后续≤0.55%/年/25年≤15% | 工信部《光伏制造行业规范条件（2024年本）》§二（五），公告2024年第33号 | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部光伏制造行业规范条件（2024年本）N型晶硅组件衰减上限（引导性非强制） | #4：N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11%（同上 §二（五））｜N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11% | 同上 §二（五） | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部光伏制造行业规范条件（2024年本）薄膜组件衰减上限（引导性非强制） | #5：薄膜衰减上限 首年≤4%/后续≤0.4%/年/25年≤14%（同上 §二（五））｜薄膜衰减上限 首年≤4%/后续≤0.4%/年/25年≤14% | 同上 §二（五） | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部规范条件（2024年本）组件与逆变器质保年限鼓励条款 | #6：组件功率质保≥25年/工艺材料≥12年（鼓励）（同上 §六（三）质量管理和知识产权）；#22：逆变器质保≥5年（鼓励）（同上 §六（三））｜组件功率质保≥25年/工艺材料≥12年（鼓励）；逆变器质保≥5年（鼓励） | 同上 §六（三）质量管理和知识产权；同上 §六（三） | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| Jordan & Kurtz NREL 实测现场衰减率统计分布（L2文献） | #8：户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年（Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率））｜户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年 | Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.surgepv.com/blog/solar-panel-degradation-rates) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEA-PVPS T13-30:2025 光伏组件失效与衰减严重度分级边界 | #9：失效严重度五级：无/低于检测限<2–3%（累计）/质保内<0.7–1%/年/超质保>0.7–1%/年/灾难性>3%/年（IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2）｜失效严重度五级：无/低于检测限<2–3%（累计）/质保内<0.7–1%/年/超质保>0.7–1%/年/灾难性>3%/年 | IEA-PVPS T13-30:2025 PVFS Annex, p.8 Fig.2 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://iea-pvps.org/wp-content/uploads/2025/02/IEA-PVPS-T13-30-2025-PVFS-ANNEX-Degradation-and-Failure.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 组件光致衰减（LID）工具默认值对照：PVWatts 1.5% 与 PVsyst 默认值边界 | #10：LID：无官方默认，显式输入建议2%（传统掺硼P型）（PVsyst官方帮助 LID Loss）；#72：LID默认1.5%（传统P型口径）（NREL PVWatts v8 LID）｜LID：无官方默认，显式输入建议2%（传统掺硼P型）；LID默认1.5%（传统P型口径） | PVsyst官方帮助 LID Loss；NREL PVWatts v8 LID | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.pvsyst.com/help/project-design/array-and-system-losses/lid-loss.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 晶科 Tiger Neo JKM615-635N 系列质保衰减线对照（L3厂商规格） | #13：晶科Tiger Neo TOPCon 首年≤1.0%/第2–30年≤0.40%/年/第30年剩87.4%，12年产品/30年功率质保（JKM615-635N-78HL4-(V)-F5/F6-EN datasheet（©2023））｜晶科Tiger Neo TOPCon 首年≤1.0%/第2–30年≤0.40%/年/第30年剩87.4%，12年产品/30年功率质保 | JKM615-635N-78HL4-(V)-F5/F6-EN datasheet（©2023） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.jinkosolar.com/en/site/tigerneo) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部规范条件（2024年本）逆变器中国加权效率下限（限现有企业项目，引导性） | #18：不含变压器型中国加权效率≥98%（工信部规范条件2024 §二（三）6（现有企业及项目））；#19：含变压器型中国加权效率≥96.5%（原始资料待核验，审核解除；「最大效率下限」原文不存在）（同上 §二（三）6）｜不含变压器型中国加权效率≥98%；含变压器型中国加权效率≥96.5%（原始资料待核验，审核解除；「最大效率下限」原文不存在） | 工信部规范条件2024 §二（三）6（现有企业及项目）；同上 §二（三）6 | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| GB/T 37409-2019 并网逆变器效率检测方法边界（无典型值） | #24：并网逆变器效率检测方法（无典型值）（GB/T 37409-2019《光伏发电并网逆变器检测技术规范》）｜并网逆变器效率检测方法（无典型值） | GB/T 37409-2019《光伏发电并网逆变器检测技术规范》 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.cgc.org.cn:8083/mydata/public/ssgz/gyjcjbj/CGC-R46016%EF%BC%9A2026.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEC 61683:1999 光伏系统功率调节器（逆变器）效率测量程序方法边界 | #28：逆变器效率测量方法（无典型值）（IEC 61683:1999（1999-11-25，Ed.1））｜逆变器效率测量方法（无典型值） | IEC 61683:1999（1999-11-25，Ed.1） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://webstore.iec.ch/en/publication/5720) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| NREL PVWatts v8 逆变器交直流转换效率默认值 96%（工具模型口径） | #29：系统级默认交直流转换效率96%（不含在14%系统损耗内）（NREL PVWatts v8官方帮助）｜系统级默认交直流转换效率96%（不含在14%系统损耗内） | NREL PVWatts v8官方帮助 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 华为 SUN2000-330KTL-H1/H2 最大效率与欧洲效率官网标称对照（L3） | #32：华为SUN2000-330KTL-H1 最大≥99.03%/欧洲≥98.8%（1500V无变压器，额定输入1080V）（华为官方规格页/datasheet）；#33：华为SUN2000-330KTL-H2 最大≥99.0%/欧洲≥98.8%（同上）｜华为SUN2000-330KTL-H1 最大≥99.03%/欧洲≥98.8%（1500V无变压器，额定输入1080V）；华为SUN2000-330KTL-H2 最大≥99.0%/欧洲≥98.8% | 华为官方规格页/datasheet；同上 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://solar.huawei.com/en/products/sun2000-330ktl-h1-h2/specs/) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 阳光电源 SG320HX 组串逆变器最大效率与夜间自耗电对照（L3） | #34：阳光SG320HX 最大99.02%/欧洲98.8%（SG320HX datasheet）；#35：阳光SG320HX夜间自耗电<6W（同上 General Data）｜阳光SG320HX 最大99.02%/欧洲98.8%；阳光SG320HX夜间自耗电<6W | SG320HX datasheet；同上 General Data | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.sungrowpower.com/en/products/string-inverter/b-sg320hx) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 主流光伏电池技术功率温度系数 γ(Pmax) 经验区间对照组 | #40：P型PERC γ −0.32至−0.36%/°C（代表−0.35）（SolarStockUSA 2026基准汇总（L4））；#41：N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）（TaiyangNews H1 2023/SolarStockUSA 2026（L4））；#42：N型HJT γ −0.24至−0.26%/°C（常见−0.24）（SolarStockUSA 2026（L4））；#43：BC/IBC γ 见−0.26/−0.27%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））；#44：CdTe γ 见−0.32%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））｜P型PERC γ −0.32至−0.36%/°C（代表−0.35）；N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）；N型HJT γ −0.24至−0.26%/°C（常见−0.24） | SolarStockUSA 2026基准汇总（L4）；TaiyangNews H1 2023/SolarStockUSA 2026（L4）；SolarStockUSA 2026（L4） | 公开文献/公开网页引用（注明作者、机构、版本或日期与来源链接） | 已复核 | 否 | [原页](https://www.solarstockusa.com/research/module-efficiency-benchmark-2026) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 阿特斯 HJT 技术白皮书功率温度系数 γ(Pmax) −0.24%/°C 对照（L3） | #46：阿特斯HJT γ(Pmax) −0.24%/°C（阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C）｜阿特斯HJT γ(Pmax) −0.24%/°C | 阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://static.csisolar.com/wp-content/uploads/sites/9/2025/09/24143409/%E9%98%BF%E7%89%B9%E6%96%AFHJT-%E7%BB%84%E4%BB%B6%E6%8A%80%E6%9C%AF%E7%99%BD%E7%9A%AE%E4%B9%A6.20250915.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| GB/T 39857-2021《光伏发电效率技术规范》衰减/失配/线缆损耗限值组（现行） | #53：系统效率PR与损耗分项（原始资料待核验，审核补漏）（GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行）｜系统效率PR与损耗分项（原始资料待核验，审核补漏） | GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=766561393E08C9DA8C1B722918456395) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEC 61724-1:2021 光伏系统性能监测与积灰比/温修PR方法边界（无典型值） | #51：积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求）（IEC 61724-1:2021（Ed.2，取消Class C））｜积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求） | IEC 61724-1:2021（Ed.2，取消Class C） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://webstore.iec.ch/en/publication/65561) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 光伏组件/组串失配损耗工具默认值与分档对照（PVsyst 与 PVWatts） | #59：组件失配默认2.0%（v7；v6曾1.0%）（PVsyst v7官方帮助）；#60：组串电压失配0.15%（传统组串/集中，微逆置0）（PVsyst官方帮助（原始资料经NEP手册转引））；#61：失配损耗默认2.0%（NREL PVWatts v8 Mismatch）｜组件失配默认2.0%（v7；v6曾1.0%）；组串电压失配0.15%（传统组串/集中，微逆置0）；失配损耗默认2.0% | PVsyst v7官方帮助；PVsyst官方帮助（原始资料经NEP手册转引）；NREL PVWatts v8 Mismatch | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEA-PVPS Task 13 全球光伏积灰损失对照（平均与历史报告口径） | #64：积灰损耗全球平均4–7%（上升趋势）（IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019）；#65：积灰损耗 2018年≥3–4%/2023年预期4–5%（IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章）｜积灰损耗全球平均4–7%（上升趋势）；积灰损耗 2018年≥3–4%/2023年预期4–5% | IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019；IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://iea-pvps.org/wp-content/uploads/2025/09/Fact-Sheet-Task-1316-Soiling.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| NREL PVWatts v8 官方默认系统损耗表与综合连乘 14.08% 对照 | #55：综合线损默认2.0%（NREL PVWatts v8 Wiring）；#66：积灰损耗默认2.0%（NREL PVWatts v8 Soiling）；#68：遮挡损耗简化默认3.0%（NREL PVWatts v8 Shading）；#71：连接器接触电阻损耗0.5%（NREL PVWatts v8 Connections）；#73：铭牌功率偏差1.0%（NREL PVWatts v8 Nameplate Rating）；#74：年龄退化0%（单年模型内）（NREL PVWatts v8 Age）；#75：可用率损失默认3.0%（工程区间1.0–3.0%）（PVWatts v8 Availability/Heaven博客）；#77：PVWatts综合系统总损耗14.08%（取整14%，不含逆变器与温度）（NREL PVWatts v8官方帮助）｜综合线损默认2.0%；积灰损耗默认2.0%；遮挡损耗简化默认3.0% | NREL PVWatts v8 Wiring；NREL PVWatts v8 Soiling；NREL PVWatts v8 Shading；NREL PVWatts v8 Connections；NREL PVWatts v8 Nameplate Rating；NREL PVWatts v8 Age；PVWatts v8 Availability/Heaven博客；NREL PVWatts v8官方帮助 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 光伏参数待核验留痕 #11：分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT | 分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3%｜分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3% | Heaven Designs工程博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #14：Sunpro N型TOPCon 首年约1%/第30年剩87.4% | Sunpro N型TOPCon 首年约1%/第30年剩87.4%｜Sunpro N型TOPCon 首年约1%/第30年剩87.4% | GoSolar PH评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://gosolarph.com/reviews/sunpro-solar-review/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #15：多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canad | 多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canadian·JA·标准PERC 0.55%｜多品牌年质保衰减 Maxeon/REC 0.25%/隆基·晶科0.40%/Canadian·JA·标准PERC 0.55% | PanelAudit汇总表转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.solarstockusa.com/research/module-efficiency-benchmark-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #16：REC Alpha Pure-R/RX 第25年剩92% | REC Alpha Pure-R/RX 第25年剩92%｜REC Alpha Pure-R/RX 第25年剩92% | VoltNova评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://voltnovaenergy.com/reviews/best-solar-panels-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #17：First Solar Series 7 CdTe衰减 | First Solar Series 7 CdTe衰减｜First Solar Series 7 CdTe衰减 | 待核验（仅30年质保） | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.firstsolar.com/en/Products/Series-7) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #23：中国效率权重系数与最低限值 | 中国效率权重系数与最低限值｜中国效率权重系数与最低限值 | GB/T 37408-2019《光伏发电并网逆变器技术要求》 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/std_list) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #25：逆变器技术规范效率限值 | 逆变器技术规范效率限值（2026新版）｜逆变器技术规范效率限值（2026新版） | NB/T 32004-2026，2026-12-26实施、替代2018版，直流≤3000V/交流≤2000V | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.cgc.org.cn:8083/mydata/public/ssgz/gyjcjbj/CGC-R49121：2026.pdf) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #26：组件/逆变器能效分级门槛表 | 组件/逆变器能效分级门槛表｜组件/逆变器能效分级门槛表 | GB 47834-2026，2026-06-27发布、2027-01-01实施（即将实施，强制性） | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=225627E1DC4E7B5E174A7380130B4D30) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #27：CQC发电效率等级评定限值 | CQC发电效率等级评定限值（证书5年）｜CQC发电效率等级评定限值（证书5年） | CQC并网逆变器认证规则附件1 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.cqc.com.cn/www/col68/598464.html) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #31：PVsyst峰值97–99%/年加权损耗2–4% | PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%）｜PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%） | Heaven Designs博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #48：晶科Tiger Neo 78HL4-BDV γ −0.30%/°C | 晶科Tiger Neo 78HL4-BDV γ −0.30%/°C｜晶科Tiger Neo 78HL4-BDV γ −0.30%/°C | SolarStockUSA转引厂商列表 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.solarstockusa.com/research/module-efficiency-benchmark-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #49：REC Alpha Pure-R/RX γ −0.24%/°C | REC Alpha Pure-R/RX γ −0.24%/°C｜REC Alpha Pure-R/RX γ −0.24%/°C | VoltNova评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://voltnovaenergy.com/reviews/best-solar-panels-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #50：Sunpro SPDG585-600W γ −0.30%/°C | Sunpro SPDG585-600W γ −0.30%/°C｜Sunpro SPDG585-600W γ −0.30%/°C | GoSolar PH评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://gosolarph.com/reviews/sunpro-solar-review/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #52：直流/交流线损压降限值、方阵排/列间距 | 直流/交流线损压降限值、方阵排/列间距｜直流/交流线损压降限值、方阵排/列间距 | GB 50797-2012（2024局部修订，2025-04-01实施，更名《光伏发电站设计标准》）§7.2.2 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](http://www.dafeng.gov.cn/module/download/downfile.jsp?classid=0&filename=fce5dd60247548fab7b0a7f4ad183439.pdf) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #54：直流功率损失/容配比1.8:1/效能评价 | 直流功率损失/容配比1.8:1/效能评价｜直流功率损失/容配比1.8:1/效能评价 | NB/T 10394-2020《光伏发电系统效能规范》，2020-10-23发布（实施日冲突：原始资料2020-10-23 vs封面预览2021-02-01） | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](http://www.nea.gov.cn/2021-08/03/c_1310104825.htm) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #56：直流欧姆线损0.5–1.5% | 直流欧姆线损0.5–1.5%｜直流欧姆线损0.5–1.5% | Heaven Designs博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #57：交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0% | 交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0%｜交流线损及变压器损耗 组串0.5–1.5%/集中含MV 2.0–3.0% | Heaven Designs博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #58：交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8% | 交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8%｜交流线损 屋顶≤1.5%/地面组串≤2.0%/地面集中≤0.8% | Insolare博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #62：初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1. | 初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1.5–3.0%｜初始失配分档 ±3%分档0.5–1.0%/±1.5%严选0.3–0.5%/差匹配1.5–3.0% | Heaven Designs博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #63：组件+组串失配合并 组串式0.6%/集中式1.1% | 组件+组串失配合并 组串式0.6%/集中式1.1%｜组件+组串失配合并 组串式0.6%/集中式1.1% | Insolare博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #67：按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0% | 按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0%｜按清洗频次积灰 常规人工清洗2.0%/每14–21天清洗1.0–2.0% | Insolare/Heaven博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #69：远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | 远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核｜远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | PVsyst官方文档/Heaven博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.pvsyst.com/help-pvsyst7/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #76：辅助用电≤0.6% | 辅助用电≤0.6%（约6.0W/kW逆变器输出）｜辅助用电≤0.6%（约6.0W/kW逆变器输出） | Insolare博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://insolare.com/detailed-losses-in-pvsyst-explained-a-designers-guide-part-5/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 税后现金流、相关风险与实物期权（增量模块）
 
-> **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/round2_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。
+> **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/tax_copula_deepening_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。
 
 ### 10.1 企业所得税、折旧抵税、亏损结转与“三免三减半”
 
@@ -635,13 +690,13 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 ### 10.4 复现命令与已知边界
 
 ```bash
-python scripts/export_round2_deepening.py          # 重算并导出 2 张 PNG、docs/round2_results.json、README 本节
-python scripts/export_round2_deepening.py --check  # 纯标准库离线核验（<0.2s，不依赖 numpy/matplotlib）
-pytest tests/test_round2_tax_copula_option.py -q   # 本节核心性质与一致性单元测试
+python scripts/export_tax_copula_deepening.py          # 重算并导出 2 张 PNG、docs/tax_copula_deepening_results.json、README 本节
+python scripts/export_tax_copula_deepening.py --check  # 纯标准库离线核验（<0.2s，不依赖 numpy/matplotlib）
+pytest tests/test_tax_copula_option.py -q   # 本节核心性质与一致性单元测试
 ```
 
 **已知局限（如实声明）**：① 未计入增值税及附加、城建税/教育费附加、印花税等流转税负，亏损结转未实现高新技术/集成电路等特殊行业 10 年延长政策与税会差异（税盾按期确认）；② “三免三减半”自第 1 个运营年起算是演示简化（实务自取得第一笔生产经营收入所属年度起算，具体以税务机关认定为准）；③ Copula 采用高斯 Copula（尾部相关性对称、极端尾部相关弱于 t-Copula），相关系数与边际 CV 均为假设而非实测历史协整估计；④ GBM 标的价值为简化几何布朗运动（对数收益正态、波动率常数、无电价均值回复/跳跃），实物期权结论对 `σ` 与 `q` 假设高度敏感，不能替代完整可研决策。
-<!-- ROUND2_SECTION_END -->
+<!-- TAX_COPULA_SECTION_END -->
 
 <!-- BREAK_EVEN_SECTION_START -->
 ## 盈亏平衡临界值（NPV=0 求根）与保本安全边际
@@ -683,7 +738,7 @@ pytest tests/test_round2_tax_copula_option.py -q   # 本节核心性质与一致
 ```bash
 python scripts/export_break_even.py          # 实跑生成 JSON + 07/08 PNG + 更新 README 本节
 python scripts/export_break_even.py --check  # 纯标准库离线核验（含临界电价与 LCOE 一致性、对账残差）
-pytest tests/test_round3_break_even.py -q    # 新增单元测试与界面 AppTest
+pytest tests/test_break_even.py -q    # 新增单元测试与界面 AppTest
 ```
 
 **已知边界**：① 盈亏平衡求根基于 `evaluate(cfg)` 其他参数固定不变（ceteris paribus），不考虑多参数联动恶化；② `debt_ratio` 不影响税前全投资 `project_npv_wan` 故不纳入全投资临界值参数，资本金 NPV 另算；③ 若搜索区间无根函数返回 `found=False`，界面会明确提示当前区间恒正或恒负；④ 本节税前口径未含所得税与税收优惠，税后口径的临界值可在第 5 页签税后模块基础上另行扩展。
@@ -697,10 +752,10 @@ pytest tests/test_round3_break_even.py -q    # 新增单元测试与界面 AppTe
 - 无根区间诚实返回：造价搜索 [8.0, 12.0] 元/W 内 found=False
 <!-- BREAK_EVEN_SECTION_END -->
 
-<!-- ROUND4_BENCHMARK_SECTION_START -->
+<!-- VECTOR_IRR_BENCHMARK_SECTION_START -->
 ## 向量化 IRR 数值稳定性与性能基准：Horner 求值与多根守卫
 
-> **口径声明**：20,000 条合成常规现金流（非特定真实项目数据）；三正根现金流为代数精确构造。基准环境：16 逻辑核、Python 3.11.9、NumPy 2.4.6，3 次重复取中位数（原始秒数在 `docs/round4_benchmark_results.json`）。
+> **口径声明**：20,000 条合成常规现金流（非特定真实项目数据）；三正根现金流为代数精确构造。基准环境：16 逻辑核、Python 3.11.9、NumPy 2.4.6，3 次重复取中位数（原始秒数在 `docs/vector_irr_benchmark_results.json`）。
 
 ### 1. 修复真实数值缺陷：旧向量化版漏掉了标量版的多根拒报守卫
 - 标量 `irr_bisect` 对正根不唯一的非常规现金流会拒报 `None`，但旧 `irr_vectorized` 只在固定区间二分，**完全没有交叉数检查**。
@@ -711,10 +766,10 @@ pytest tests/test_round3_break_even.py -q    # 新增单元测试与界面 AppTe
 - **20,000 条 × 25 期常规现金流 IRR**：旧向量化 **1.5965 s** → 新向量化 **0.3342 s**，实测提速 **4.78×**；NaN 掩码完全一致（True），共同有限根的 IRR 最大绝对差 **4.55e-13**。
 - **算法要点**：用 Descartes 非零变号规则 `< 2` 直接跳过 600 点符号扫描；仅对变号数 `>= 2` 的行逐行精确重放标量版的几何网格交叉检查；二分内层以 `x = 1/(1+r)` 的 Horner 递推替代 `np.power(1+r, t)` 矩阵幂运算。
 
-![向量化 IRR 性能基准](docs/images/round4_performance_benchmark.png)
+![向量化 IRR 性能基准](docs/images/vector_irr_performance.png)
 
 ```bash
-python scripts/export_round4_benchmark.py
-python scripts/export_round4_benchmark.py --check
+python scripts/export_vector_irr_benchmark.py
+python scripts/export_vector_irr_benchmark.py --check
 ```
-<!-- ROUND4_BENCHMARK_SECTION_END -->
+<!-- VECTOR_IRR_BENCHMARK_SECTION_END -->

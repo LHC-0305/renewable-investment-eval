@@ -1,6 +1,6 @@
 """导出 P5 盈亏平衡临界值与 Tornado 强化实测结果、中文 PNG 并幂等更新 README 本节。
 
-不修改 Round-1 `docs/benchmark_results.json`、Round-2 `docs/round2_results.json` 与原 01–06 图。
+不修改 初始基准 `docs/benchmark_results.json`、tax_copula `docs/tax_copula_deepening_results.json` 与原 01–06 图。
 """
 
 from __future__ import annotations
@@ -392,7 +392,7 @@ def render_section_md(doc: dict[str, Any]) -> str:
     a("```bash")
     a("python scripts/export_break_even.py          # 实跑生成 JSON + 07/08 PNG + 更新 README 本节")
     a("python scripts/export_break_even.py --check  # 纯标准库离线核验（含临界电价与 LCOE 一致性、对账残差）")
-    a("pytest tests/test_round3_break_even.py -q    # 新增单元测试与界面 AppTest")
+    a("pytest tests/test_break_even.py -q    # 新增单元测试与界面 AppTest")
     a("```")
     a("")
     a(

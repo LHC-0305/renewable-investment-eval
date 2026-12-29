@@ -49,8 +49,8 @@ from renew_eval.tax_copula_realoption import (
     RealOptionConfig,
     TaxPolicyConfig,
     build_operating_value_from_eval,
-    build_round2_excel_bytes,
-    build_round2_markdown_report,
+    build_tax_copula_excel_bytes,
+    build_tax_copula_markdown_report,
     copula_monte_carlo,
     evaluate_after_tax,
     lsm_deferral_option,
@@ -447,7 +447,7 @@ def _render_break_even_section(cfg: ProjectEvalConfig) -> None:
         )
 
 
-def _render_round2_tab(cfg: ProjectEvalConfig) -> None:
+def _render_tax_copula_tab(cfg: ProjectEvalConfig) -> None:
     """渲染第 5 页签：税后现金流、Copula 相关风险与延迟投资实物期权（仅调核心函数与内存导出）。"""
     st.caption(
         "本页全部参数（所得税率、三免三减半、折旧政策、相关系数、波动率与持有现金收益率）均为演示假设，非税务裁定或市场预测。"
@@ -694,9 +694,11 @@ def _render_round2_tab(cfg: ProjectEvalConfig) -> None:
         {"category": "Copula", "metric": "NPV标准差(万元)", "value": cs["copula"]["npv_std_wan"]},
         {"category": "Copula", "metric": "CVaR(万元)", "value": cs["copula"]["cvar_wan"]},
     ]
-    excel_bytes_r2 = build_round2_excel_bytes(tax_ann_export, cop["curve"], opt_dist_for_export, summary_rows)
+    excel_bytes_r2 = build_tax_copula_excel_bytes(
+        tax_ann_export, cop["curve"], opt_dist_for_export, summary_rows
+    )
     csv_bytes_r2 = to_csv_bytes(tax_ann_export)
-    md_bytes_r2 = build_round2_markdown_report(
+    md_bytes_r2 = build_tax_copula_markdown_report(
         stn,
         cs,
         opt_sum_for_export,
@@ -706,21 +708,21 @@ def _render_round2_tab(cfg: ProjectEvalConfig) -> None:
     e1.download_button(
         "下载深化页税后 CSV",
         data=csv_bytes_r2,
-        file_name="renewable_round2_after_tax.csv",
+        file_name="renewable_tax_copula_after_tax.csv",
         mime="text/csv",
         width="stretch",
     )
     e2.download_button(
         "下载深化页多表 Excel",
         data=excel_bytes_r2,
-        file_name="renewable_round2_models.xlsx",
+        file_name="renewable_tax_copula_models.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         width="stretch",
     )
     e3.download_button(
         "下载深化页 Markdown 报告",
         data=md_bytes_r2,
-        file_name="renewable_round2_report.md",
+        file_name="renewable_tax_copula_report.md",
         mime="text/markdown",
         width="stretch",
     )
@@ -816,7 +818,7 @@ def main() -> None:
     om_esc = _draw_slider("运维费年涨幅 (%)", "w_om_esc", 0.0, 8.0, 0.1, "%.2f") / 100.0
 
     st.sidebar.header("4. 融资与还款参数（示例）")
-    debt_ratio_pct = _draw_slider("贷款比例（占初始投资 %）", "w_debt_ratio", 0.0, 85.0, 5.0, "%.0f")
+    debt_ratio_pct = _draw_slider("贷款比例（占初始投资 %）", "w_debt_ratio", 0.0, 95.0, 5.0, "%.0f")
     loan_rate_pct = _draw_slider("贷款年利率 (%)", "w_loan_rate", 0.0, 10.0, 0.1, "%.2f")
     if st.session_state["w_loan_years"] > life_years:
         st.session_state["w_loan_years"] = life_years
@@ -1456,9 +1458,9 @@ def main() -> None:
             "Excel 含 6 个工作表（核心指标、逐年现金流与融资计划、敏感性分析、蒙特卡洛统计、样本明细、参数与口径说明）；CSV 为 UTF-8 BOM 编码可直接用 Excel 打开中文不乱码；HTML 内嵌 4 张基准图，离线单文件可直接双击打开。"
         )
 
-    # ---------------- Tab 5: Round-2 deep models (tax / copula / real option) ----------------
+    # ---------------- Tab 5: tax_copula deep models (tax / copula / real option) ----------------
     with tab5:
-        _render_round2_tab(cfg)
+        _render_tax_copula_tab(cfg)
 
 
 if __name__ == "__main__":
