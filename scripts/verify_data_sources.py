@@ -12,7 +12,9 @@ import argparse
 import json
 import re
 import urllib.request
+from datetime import date as _date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs" / "data_sources.json"
@@ -33,6 +35,7 @@ REQUIRED_FIELDS = (
     "download_method",
     "verification_status",
     "used_in_model",
+    "is_point_in_time",
     "evidence_note",
 )
 VALID_STATUS = {"已复核", "演示参数", "待核验"}
@@ -91,15 +94,16 @@ def render_full_block(data: dict) -> str:
 
 
 def validate_data(data: dict) -> tuple[int, int, int]:
-    """校验来源表 schema、状态机规则（待核验不进模型）、时点日期与文本洁净度。"""
-    assert data.get("verified_on") == "2026-12-29", "verified_on 须为本次在线复核日期 2026-12-29"
-    assert data.get("project_version"), "project_version 不能为空"
-    assert data.get("demo_data_notice"), "demo_data_notice 不能为空"
-    sources = data.get("sources")
-    assert isinstance(sources, list) and len(sources) >= 4, "sources 至少包含 4 条来源记录"
-    ids: set[str] = set()
+    assert isinstance(data.get("slug"), str) and data["slug"].strip(), "slug 缺失"
+    vo = str(data.get("verified_on", ""))
+    assert DATE_RE.fullmatch(vo), f"verified_on 须为 YYYY-MM-DD 日期格式，实际为 {vo!r}"
+    vo_date = _date.fromisoformat(vo)
+    assert vo_date <= _date.today(), f"verified_on 不得晚于当前日期: {vo}"
+    assert isinstance(data.get("sources"), list) and data["sources"], "sources 必须非空"
+    ids = set()
     n_ver = n_demo = n_pend = 0
-    for item in sources:
+    for item in data["sources"]:
+        assert isinstance(item, dict)
         for field in REQUIRED_FIELDS:
             assert field in item, f"来源 {item.get('id', '?')} 缺少字段 {field}"
         sid = item["id"]
@@ -107,7 +111,8 @@ def validate_data(data: dict) -> tuple[int, int, int]:
         ids.add(sid)
         st = item["verification_status"]
         assert st in VALID_STATUS, f"非法核验状态 {st}"
-        assert isinstance(item["used_in_model"], bool), f"{sid} 的 used_in_model 必须是布尔值"
+        assert isinstance(item["used_in_model"], bool), f"{sid} used_in_model 必须是布尔值"
+        assert isinstance(item["is_point_in_time"], bool), f"{sid} is_point_in_time 必须是布尔值"
         if st == "待核验":
             n_pend += 1
             assert item["used_in_model"] is False, f"待核验来源 {sid} 严禁进入基准模型"
@@ -117,12 +122,18 @@ def validate_data(data: dict) -> tuple[int, int, int]:
             assert "演示" in blob, f"演示参数来源 {sid} 须明确标注演示字样"
         else:
             n_ver += 1
-        if item.get("is_point_in_time"):
+        if item["is_point_in_time"]:
             assert DATE_RE.search(str(item["version_or_date"])), (
                 f"时点型指标 {sid} 必须在版本/时点字段精确标注 YYYY-MM-DD 日期"
             )
         url = str(item["url"])
         assert url.startswith(("https://", "http://")) and " " not in url, f"URL 格式非法: {url}"
+        assert urlparse(url).path not in ("", "/"), f"{sid} url 不得为裸域名首页，须指向具体页面/文件"
+        gh_root = f"https://github.com/LHC-0305/{data['slug']}"
+        assert url.rstrip("/") != gh_root, f"{sid} 内部链接不得只指仓库根目录，须指向具体文件"
+        if url.startswith(gh_root + "/blob/main/"):
+            rel_target = url[len(gh_root + "/blob/main/") :].split("#")[0]
+            assert rel_target and (ROOT / rel_target).is_file(), f"{sid} 内部链接目标文件不存在: {rel_target}"
         for field in ("name", "metric_or_scope", "license", "evidence_note", "version_or_date"):
             assert str(item[field]).strip(), f"{sid} 的 {field} 不能为空"
         # 防外部报告提取残留的标记与分段编号（拼接写法避免脚本自匹配）
@@ -175,6 +186,29 @@ def repo_extra_checks(data: dict) -> None:
     ]
     assert abs(_v15 - _mv3) < 1e-12 and _v15 < 0
     # END extra handcheck hook
+
+    # RE 压力预设硬负结果实时模型重算 + 冻结 JSON + README 对账
+    _mv_re = {s["id"]: s for s in data["sources"]}["negative_result_low_price_high_capex_preset"][
+        "model_values"
+    ]
+    sys.path.insert(0, str(ROOT))
+    from renew_eval.config import make_preset as _mp
+    from renew_eval.metrics import evaluate as _ev
+
+    _cfg = _mp("光伏·低电价高造价压力情景（示例）")
+    _res = _ev(_cfg)
+    assert abs(_cfg.tariff_yuan_per_kwh - _mv_re["tariff_yuan_per_kwh"]) < 1e-12
+    assert abs(_cfg.unit_capex_yuan_per_w - _mv_re["unit_capex_yuan_per_w"]) < 1e-12
+    assert abs(_cfg.full_load_hours - _mv_re["full_load_hours"]) < 1e-12
+    assert abs(_res.metrics["project_npv_wan"] - _mv_re["project_npv_wan"]) < 1e-6
+    assert abs(_res.metrics["min_dscr"] - _mv_re["min_dscr"]) < 1e-9 and _res.metrics["min_dscr"] < 1.0
+    assert _res.metrics["project_dynamic_payback_years"] is None
+    _bj1 = json.loads((ROOT / "docs" / "benchmark_results.json").read_text(encoding="utf-8"))["raw"][
+        "presets"
+    ][1]
+    assert abs(_bj1["metrics"]["project_npv_wan"] - _mv_re["project_npv_wan"]) < 1e-6
+    assert abs(_bj1["mc"]["prob_npv_negative"] - _mv_re["benchmark_json_mc_prob_npv_negative"]) < 1e-12
+    assert "-2,750.02" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

@@ -489,7 +489,7 @@ def render_section_md(data: dict) -> str:
     lines: list[str] = []
     a = lines.append
     a(START_MARK)
-    a("## 10. 第二轮方法级深化：税后现金流、相关风险与实物期权（增量模块）")
+    a("## 10. 税后现金流、相关风险与实物期权（增量模块）")
     a("")
     a(
         "> **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/round2_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。"

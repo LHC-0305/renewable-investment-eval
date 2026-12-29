@@ -20,6 +20,6 @@
 - `payback_period` 引入相对浮点容差 `1e-12`，修复 `110/1.1 = 99.99999999999999` 导致恰好在第 1 年回收被误判为未回收的 IEEE-754 边界缺陷。
 - 蒙特卡洛 `is_five_sigma_consistent` 增加 `1e-9` 相对机器精度容差兜底，修复 `CV=0` 零方差样本下因浮点求和舍入误差导致标准误为 0 而误报“不收敛”的问题。
 - 参数边界跨模块统一：`loan_annual_rate` 收敛至 `[0, 0.50]`（与还款函数不支持负利率严格一致），折现率保留 `[-0.05, 0.50]` 支持低/负折现压力测试；Streamlit 1.69 全面改用 `width="stretch"` 消除弃用警告，前端展示混合类型表统一格式化消除 Arrow 类型转换警告。
-- 龙卷风展示层统一排序与分组亲密性：新增 `sort_tornado_for_display`，README 表与图 3 同源同序（跨度降序、并列按标签升序），修复并列跨度下表图顺序可能不一致的问题；图 3 改为组内紧贴/组间留白布局（上条=高参数值、下条=低参数值），新增像素坐标几何断言测试锁定，测试总数达 119 项。
-- 干净隔离虚拟环境实测（Python 3.11，仅安装 `requirements.txt` 的 6 项依赖，另补 `pytest` 用于跑测试，不安装项目包本身、无 `scipy`/`ruff`）：解析到前沿版本 `numpy 2.4.6 / pandas 3.1.2 / streamlit 1.69.0 / plotly 6.9.0 / matplotlib 3.11.2`，两个示例脚本、`--check`、真实 Streamlit HTTP 冒烟及全量 119 项测试全部通过。
+- 龙卷风展示层统一排序与分组亲密性：新增 `sort_tornado_for_display`，README 表与图 3 同源同序（跨度降序、并列按标签升序），修复并列跨度下表图顺序可能不一致的问题；图 3 改为组内紧贴/组间留白布局（上条=高参数值、下条=低参数值），新增像素坐标几何断言测试锁定，测试模块含像素坐标几何断言锁定（当前全量 pytest 收集 149 项，以最新实跑收集数为准）。
+- 干净隔离虚拟环境实测（Python 3.11，仅安装 `requirements.txt` 的 6 项依赖，另补 `pytest` 用于跑测试，不安装项目包本身、无 `scipy`/`ruff`）：解析到前沿版本 `numpy 2.4.6 / pandas 3.1.2 / streamlit 1.69.0 / plotly 6.9.0 / matplotlib 3.11.2`，两个示例脚本、`--check`、真实 Streamlit HTTP 冒烟及全量 149 项测试全部通过。
 - 移除未被代码使用的 `scipy` 依赖，运行期第三方依赖收敛为 6 项（`numpy, pandas, streamlit, plotly, matplotlib, openpyxl`），并以 AST 测试反向验证声明依赖与真实 import 严格匹配。

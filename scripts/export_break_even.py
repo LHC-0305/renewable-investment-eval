@@ -343,7 +343,7 @@ def render_section_md(doc: dict[str, Any]) -> str:
     lines: list[str] = []
     a = lines.append
     a(START_MARK)
-    a("## 盈亏平衡临界值（NPV=0 求根）与保本安全边际（第三轮硬核增量）")
+    a("## 盈亏平衡临界值（NPV=0 求根）与保本安全边际")
     a("")
     a(
         f"> **参数口径**：{doc['data_badge']}。本节全投资口径为税前 `evaluate(cfg)` 的 `project_npv_wan`（与第 1–4 节税前口径一致，另单列资本金临界值对照），核心代码位于 `renew_eval/sensitivity.py`（只追加函数、不改原函数；求根用纯 Python Illinois 割线二分混合算法，**不依赖 SciPy**），单一事实源为 `docs/break_even_results.json`。"

@@ -18,7 +18,7 @@
   - 本仓库不含任何个人信息、密码密钥、未公开企业项目可研数据或第三方私有原始数据。所有财务与风险指标均由代码实时计算得出，README 中的表格、对账字符串与 4 张结果图与 `python scripts/export_readme_figures.py --check` 离线核验结果 100% 一致（共 `54` 个基准校验项逐字锁定）。
 - **核心工程边界（使用前先明确）**：本模型为**税前项目现金流口径**——**不计**企业所得税、增值税及附加、折旧抵税与“三免三减半”等税收优惠；建设期投资在 `t=0` 一次性投入，**不计**建设期利息资本化与运营期营运资金变动。所有边界条件与假设详见[第 9 节](#9-口径边界与已知局限)。
 
-> **税前主模型与税后扩展模块并存说明（首屏口径声明）**：首屏与默认基准表给出的 NPV/IRR/LCOE 主指标均为上述**税前全投资口径**；[第 10 节](#10-第二轮方法级深化税后现金流相关风险与实物期权增量模块)新增的**税后现金流模块**（含企业所得税、折旧抵税、“三免三减半”与增值税留抵模块）作为独立扩展测算，与税前主模型分开列示，引用指标时不混用两套口径。
+> **税前主模型与税后扩展模块并存说明（首屏口径声明）**：首屏与默认基准表给出的 NPV/IRR/LCOE 主指标均为上述**税前全投资口径**；[第 10 节](#10-税后现金流相关风险与实物期权增量模块)新增的**税后现金流模块**（含企业所得税、折旧抵税、“三免三减半”与增值税留抵模块）作为独立扩展测算，与税前主模型分开列示，引用指标时不混用两套口径。
 
 ---
 
@@ -395,13 +395,13 @@ renewable-investment-eval/
 │   ├── metrics.py                 # NPV、带多根保护的 IRR 与向量化 IRR、回收期、LCOE、LCOS、evaluate
 │   ├── montecarlo.py              # 向量化蒙特卡洛抽样、分位数/概率/相关系数、解析期望与 5σ 检验
 │   ├── sensitivity.py             # 单参数龙卷风与双参数二维矩阵网格计算
-│   ├── tax_copula_realoption.py   # 第二轮：所得税/亏损池、高斯 Copula、LSM 实物期权与细分 CRR（纯 NumPy/pandas）
+│   ├── tax_copula_realoption.py   # 所得税/亏损池、高斯 Copula、LSM 实物期权与细分 CRR（纯 NumPy/pandas）
 │   ├── plots.py                   # 4 张统一中文 matplotlib 静态图（基准图与 HTML 报告共用）
 │   ├── reporting.py               # CSV/Excel(6表)/HTML(内嵌图+防XSS)/JSON 导出与 7 条对账字符串
 │   └── benchmark.py               # 生成 README 全部基准表格、图表与校验字符串的单一事实源
 ├── scripts/
 │   ├── export_readme_figures.py   # 导出 PNG/JSON/MD 或执行 --check 离线一致性核验
-│   ├── export_round2_deepening.py # 第二轮深化导出（2 张新 PNG + round2_results.json + README 区块）与纯标准库 --check
+│   ├── export_round2_deepening.py # 深化模块导出（2 张新 PNG + round2_results.json + README 区块）与纯标准库 --check
 │   ├── smoke_streamlit.py         # 纯标准库 HTTP 冒烟测试（验证真实 streamlit run 拉起并返回 200）
 │   ├── start_windows.ps1          # Windows 一键启动辅助
 │   └── start_unix.sh              # Linux/macOS 一键启动辅助
@@ -413,7 +413,7 @@ renewable-investment-eval/
 │   ├── methodology.md             # 公式推导、数学性质与模型边界详述
 │   ├── benchmarks.md              # 基准运行完整结果文本快照（与 benchmark_results.json 同源）
 │   ├── benchmark_results.json     # 基准结构化快照（由代码生成，--check 逐字段核验）
-│   └── images/                    # 6 张中文结果图 PNG（原 4 张基准图 + 2 张第二轮深化图）
+│   └── images/                    # 6 张中文结果图 PNG（原 4 张基准图 + 2 张深化模块图）
 └── CHANGELOG.md                   # 版本变更记录
 ```
 
@@ -435,7 +435,7 @@ renewable-investment-eval/
 - **蒙特卡洛与敏感性（`test_montecarlo_sensitivity.py`）**：同种子逐值可复现、异种子不同、三角分布上下限与均值 4σ 检验、正态 `CV=0` 严格退化为确定性结果（含压力情景）、对称三角分布 `E[NPV] == 确定性 NPV`、非对称造价众数偏移解析对账、储能 LCOS 利用率摊薄单调性、龙卷风解析跨度与二维矩阵线性差。
 - **导出与图表（`test_export_and_plots.py`）**：CSV BOM 与公式注入防护、Excel 6 表结构与数值单元格求和对账、HTML 防 XSS 与两次生成字节级一致、HTML 内嵌 PNG 块级解析验证（无 `tIME` 时间戳块、`tEXt` 含指定 `Software`）、HTML 导出后无 matplotlib 图句柄泄漏、多资产与零贷款情景零中文字体缺字警告。
 - **界面端到端（`test_app_ui.py`）**：7 个真实 `AppTest` 场景——默认光伏 KPI 与导出按钮数量、调电价及融资解耦（改贷款比例/还款方式全投资 NPV·IRR 纹丝不动）、三预设双向切换与状态重置、0 利率贷款与满寿命期限边界、正态 `CV=0` 实时收敛到确定性 NPV、二维矩阵同字段中文警告不崩溃、第 5 页签税率归零退化与 Copula/实物期权交互及 7 导出按钮。
-- **第二轮深化模块（`test_round2_tax_copula_option.py`）**：正态 CDF/逆 CDF/三角逆 CDF 精度、税率 0 严格退化税前、折旧与利息税盾手算、亏损 FIFO 与 5 年到期失效手算、三免三减半税率节奏、Copula 闭式均值方差 5σ 对账与量价负相关均值蚕食/波动对冲方向、S_0−K 与税前 NPV 锚定、LSM σ=0 机器精度穷举极限、样本外 LSM 对细分网格 CRR 精确基准交叉验证、波动率/行权窗口单调性、内存 Excel/Markdown 报告解析与 `--check` 离线复算。
+- **深化模块测试（`test_round2_tax_copula_option.py`）**：正态 CDF/逆 CDF/三角逆 CDF 精度、税率 0 严格退化税前、折旧与利息税盾手算、亏损 FIFO 与 5 年到期失效手算、三免三减半税率节奏、Copula 闭式均值方差 5σ 对账与量价负相关均值蚕食/波动对冲方向、S_0−K 与税前 NPV 锚定、LSM σ=0 机器精度穷举极限、样本外 LSM 对细分网格 CRR 精确基准交叉验证、波动率/行权窗口单调性、内存 Excel/Markdown 报告解析与 `--check` 离线复算。
 - **一致性与仓库卫生（`test_readme_and_consistency.py`）**：核心包零 `streamlit` 导入、公开函数 docstring 完整、6 项依赖与真实 import 对齐、README 54 项校验串+6 表+7 对账行逐字匹配、测试数量动态核对（本测试运行收集到的测试数必须与 README 声明一致）、无敏感文件与本机用户绝对路径。
 
 GitHub Actions 在 Python `3.10 / 3.11 / 3.12` 上自动执行 `ruff check`、`ruff format --check`、`pytest -q`、两个 examples、`--check` 一致性核验以及 `scripts/smoke_streamlit.py` 真实服务冒烟（CI 安装 `fonts-noto-cjk` 确保 Linux 中文字体不缺字；`--check` 对字符串和 Markdown 表采用逐字符精确比对，对原始浮点采用 `rel_tol=1e-10` 容差吸收跨平台 BLAS 末位舍入差异）。
@@ -490,15 +490,16 @@ docker run --rm -p 8501:8501 renewable-investment-eval
 
 | 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 首屏默认基准：光伏·标准集中式（税前全投资口径，演示参数） | 基准 CAPEX 16000 万元、首年电费收入 2000 万元、运维 200 万元、全投资 NPV 5887.76 万元、IRR 9.73%（5887.76 万元（税前全投资 NPV）） | v0.1 当前基准快照 | MIT License（模型演示参数计算结果，非收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval) | 运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算 |
-| 税前主模型与税后扩展模块并存边界 | 首屏为税前全投资基准；‘第二轮方法级深化’章节含所得税、折旧与融资后的税后/资本金扩展 | v0.1 并存口径说明 | MIT License（方法口径说明） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval) | 阅读 README 首屏说明块及第 10 节扩展模块 |
-| 现金流手算微缩验证例（可手算复算） | 初始投资100万元、第1与第2年净现金流各60万元、折现率10% 的 NPV 与 IRR（4.132231 万元（折现率 10% 下的 NPV）） | v0.1 公式对账标准例 | MIT License（标准教学对账算例） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval) | 调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect |
-| 电力中长期市场基本规则（发改能源规〔2025〕1656号，行业制度背景） | 电价市场化形成与中长期交易规则演进背景（不作为具体电价数值输入）（1656号 文号） | 2025-12-26 发布 | 政府公开规范性文件 | 已复核 | 否 | [原页](https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html) | 打开官方通知页阅读全文与附件 |
-| 绿证 / 绿电环境溢价外部市场单价（未核线索） | 外部调研材料提及的绿色电力证书交易价格或环境溢价单价 | 时点价格随交易日变化（本次未指定已核交易日） | 须以官方电力交易/绿证交易平台行情页为准 | 待核验 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval) | 人工访问官方交易平台核对具体交易日行情 |
-| 负结果记录：折现率高于 IRR 时 NPV 转负（资本成本约束边界） | 同一现金流 [-100, 60, 60] 万元，当折现率从 10% 升至 15%（高于 IRR=13.0662%）时，手算 NPV 转为负值 -2.4575 万元（-2.4575 万元（r=15% 下的 NPV）） | v0.1 | MIT License（手算负结果演示例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval) | 调用 npv(0.15, [-100, 60, 60]) |
+| 首屏默认基准：光伏·标准集中式（税前全投资口径，演示参数） | 基准 CAPEX 16000 万元、首年电费收入 2000 万元、运维 200 万元、全投资 NPV 5887.76 万元、IRR 9.73%（5887.76 万元（税前全投资 NPV）） | v0.1 当前基准快照 | MIT License（模型演示参数计算结果，非收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/docs/benchmark_results.json) | 运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算 |
+| 税前主模型与税后扩展模块并存边界 | 首屏为税前全投资基准；第 10 节深化模块章节含所得税、折旧与融资后的税后/资本金扩展 | v0.1 并存口径说明 | MIT License（方法口径说明） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md) | 阅读 README 首屏说明块及第 10 节扩展模块 |
+| 现金流手算微缩验证例（可手算复算） | 初始投资100万元、第1与第2年净现金流各60万元、折现率10% 的 NPV 与 IRR（4.132231 万元（折现率 10% 下的 NPV）） | v0.1 公式对账标准例 | MIT License（标准教学对账算例） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect |
+| 电力中长期市场基本规则（发改能源规〔2025〕1656号，行业制度背景） | 电价市场化形成与中长期交易规则演进背景（不作为具体电价数值输入）（1656号 文号） | 成文落款 2025-12-17，官网发布 2025-12-26，自 2026-03-01 起施行（有效期 5 年） | 政府公开规范性文件 | 已复核 | 否 | [原页](https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html) | 官方通知页正文阅读，或下载通知附件 PDF 直链 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/P020251226622166557290.pdf （另有 OFD 附件链接于同页） |
+| 绿证 / 绿电环境溢价外部市场单价（未核线索） | 外部调研材料提及的绿色电力证书交易价格或环境溢价单价 | 时点价格随交易日变化（本次未指定已核交易日） | 须以官方电力交易/绿证交易平台行情页为准 | 待核验 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md) | 人工访问官方交易平台核对具体交易日行情 |
+| 负结果记录：折现率高于 IRR 时 NPV 转负（资本成本约束边界） | 同一现金流 [-100, 60, 60] 万元，当折现率从 10% 升至 15%（高于 IRR=13.0662%）时，手算 NPV 转为负值 -2.4575 万元（-2.4575 万元（r=15% 下的 NPV）） | v0.1 | MIT License（手算负结果演示例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py) | 调用 npv(0.15, [-100, 60, 60]) |
+| 硬负结果：光伏低电价高造价压力预设（NPV −2,750.02 万元、动态回收期未收回、最小 DSCR 0.78） | 触发条件：光伏电价降至 0.24 元/kWh、单位造价升至 3.50 元/W、年利用小时降至 1,180 h（预设名“光伏·低电价高造价压力情景（示例）”）；模型评估方法：25 年全投资现金流折现与等额本息债务覆盖测算；结果：全投资 NPV -2,750.016609 万元（约 -2,750.02 万元）、IRR 4.24%、最小 DSCR 0.78 倍（<1 无法足额覆盖本息）、动态回收期 None（全期未收回）、蒙特卡洛 NPV<0 概率 96.60%（-2750.016608705949 万元（全投资 NPV）） | 当前版本模型与 docs/benchmark_results.json 冻结基准一致 | MIT License（演示参数压力情景负结果，非收益预测或投资建议） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/config.py) | 代码内置模型；单次复算：python3 -c "from renew_eval.config import make_preset; from renew_eval.metrics import evaluate; r=evaluate(make_preset('光伏·低电价高造价压力情景（示例）')); print(r.metrics['project_npv_wan'])"；全基准复算脚本 python3 scripts/export_readme_figures.py |
 <!-- END:DATA_SOURCE_TABLE -->
 
-## 10. 第二轮方法级深化：税后现金流、相关风险与实物期权（增量模块）
+## 10. 税后现金流、相关风险与实物期权（增量模块）
 
 > **数据与参数声明**：本节全部为**演示数据/示例测算参数**结果（非真实项目决算、非银行报价或税务裁定），由固定随机种子实跑生成，与 `docs/round2_results.json`、图 05–06 及 UI 第 5 页签同源。本节增量模块不改动原 `docs/benchmark_results.json` 与原 01–04 基准图；核心计算位于 `renew_eval/tax_copula_realoption.py`（仅依赖 NumPy/pandas/标准库，不含 streamlit/scipy/plotly）。
 
@@ -589,7 +590,7 @@ pytest tests/test_round2_tax_copula_option.py -q   # 本节核心性质与一致
 <!-- ROUND2_SECTION_END -->
 
 <!-- BREAK_EVEN_SECTION_START -->
-## 盈亏平衡临界值（NPV=0 求根）与保本安全边际（第三轮硬核增量）
+## 盈亏平衡临界值（NPV=0 求根）与保本安全边际
 
 > **参数口径**：示例测算参数（演示参数，非特定项目可研或银行报价）。本节全投资口径为税前 `evaluate(cfg)` 的 `project_npv_wan`（与第 1–4 节税前口径一致，另单列资本金临界值对照），核心代码位于 `renew_eval/sensitivity.py`（只追加函数、不改原函数；求根用纯 Python Illinois 割线二分混合算法，**不依赖 SciPy**），单一事实源为 `docs/break_even_results.json`。
 

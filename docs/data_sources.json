@@ -11,7 +11,7 @@
       "value": 5887.76,
       "unit": "万元（税前全投资 NPV）",
       "source_org": "本仓基准引擎实跑结果（docs/benchmark_results.json）",
-      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/docs/benchmark_results.json",
       "version_or_date": "v0.1 当前基准快照",
       "license": "MIT License（模型演示参数计算结果，非收益承诺）",
       "download_method": "运行 python scripts/export_readme_figures.py --check 或读取基准 JSON 复算",
@@ -25,22 +25,25 @@
         "year1_revenue_wan": 2000.0,
         "year1_om_wan": 200.0,
         "year1_cfads_wan": 1800.0
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "after_tax_vs_pre_tax_boundary",
       "name": "税前主模型与税后扩展模块并存边界",
-      "metric_or_scope": "首屏为税前全投资基准；‘第二轮方法级深化’章节含所得税、折旧与融资后的税后/资本金扩展",
+      "metric_or_scope": "首屏为税前全投资基准；第 10 节深化模块章节含所得税、折旧与融资后的税后/资本金扩展",
       "value": null,
       "unit": "",
       "source_org": "本仓方法口径说明（README 首屏与扩展章节）",
-      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md",
       "version_or_date": "v0.1 并存口径说明",
       "license": "MIT License（方法口径说明）",
       "download_method": "阅读 README 首屏说明块及第 10 节扩展模块",
       "verification_status": "演示参数",
       "used_in_model": false,
-      "evidence_note": "首屏基准衡量项目全投资税前回报（不扣企业所得税、不含债务杠杆现金流）；扩展模块折现对象含税后或资本金现金流，两者折现对象和税率/杠杆假设不同，IRR 与 NPV 不可混用直接比较（属本仓演示口径边界说明）。"
+      "evidence_note": "首屏基准衡量项目全投资税前回报（不扣企业所得税、不含债务杠杆现金流）；扩展模块折现对象含税后或资本金现金流，两者折现对象和税率/杠杆假设不同，IRR 与 NPV 不可混用直接比较（属本仓演示口径边界说明）。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "hand_calc_npv_irr_example",
@@ -49,7 +52,7 @@
       "value": 4.132231,
       "unit": "万元（折现率 10% 下的 NPV）",
       "source_org": "本模型 NPV/IRR 核心公式（renew_eval/metrics.py）",
-      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py",
       "version_or_date": "v0.1 公式对账标准例",
       "license": "MIT License（标准教学对账算例）",
       "download_method": "调用 renew_eval.metrics.npv(0.10, [-100, 60, 60]) 与 irr_bisect",
@@ -59,7 +62,8 @@
       "model_values": {
         "npv_at_10pct": 4.132231404958677,
         "irr": 0.13066238629153304
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "ndrc_2025_1656_re",
@@ -69,12 +73,14 @@
       "unit": "文号",
       "source_org": "国家发展改革委、国家能源局",
       "url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html",
-      "version_or_date": "2025-12-26 发布",
+      "version_or_date": "成文落款 2025-12-17，官网发布 2025-12-26，自 2026-03-01 起施行（有效期 5 年）",
       "license": "政府公开规范性文件",
-      "download_method": "打开官方通知页阅读全文与附件",
+      "download_method": "官方通知页正文阅读，或下载通知附件 PDF 直链 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/P020251226622166557290.pdf （另有 OFD 附件链接于同页）",
       "verification_status": "已复核",
       "used_in_model": false,
-      "evidence_note": "本次在线打开官方通知页核实文号、标题《电力中长期市场基本规则》及各地实施细则 2026-03-01 前备案要求；仅作行业市场化电价形成机制背景引用，不进基准模型数值。"
+      "evidence_note": "已在线核对国家发改委官方通知页 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html 与附件 PDF：通知正文落款日期为 2025 年 12 月 17 日（国家发展改革委、国家能源局联合落款），官网发布日期 2025-12-26；通知要求各地实施细则于 2026-03-01 前报国家发改委、国家能源局备案；规则正文附则第九十八条明确写明：“本规则自 2026 年 3 月 1 日起施行，有效期 5 年。”（2026-03-01 既是规则法定施行日，也是各地实施细则报备案的截止日期。）",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "external_green_cert_price_pending",
@@ -83,13 +89,15 @@
       "value": null,
       "unit": "",
       "source_org": "外部非官方转述（须回溯官方交易平台每日行情核实）",
-      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/README.md",
       "version_or_date": "时点价格随交易日变化（本次未指定已核交易日）",
       "license": "须以官方电力交易/绿证交易平台行情页为准",
       "download_method": "人工访问官方交易平台核对具体交易日行情",
       "verification_status": "待核验",
       "used_in_model": false,
-      "evidence_note": "绿证单价属强时点型市场数据，本次未在官方交易平台原页核到特定日期成交价，按红线标待核验且不填具体价格、不进入基准收益模型；基准模型只使用内部明确标注的演示电价参数。"
+      "evidence_note": "绿证单价属强时点型市场数据，本次未在官方交易平台原页核到特定日期成交价，按红线标待核验且不填具体价格、不进入基准收益模型；基准模型只使用内部明确标注的演示电价参数。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "negative_result_npv_above_irr",
@@ -98,7 +106,7 @@
       "value": -2.4575,
       "unit": "万元（r=15% 下的 NPV）",
       "source_org": "renew_eval.metrics.npv 实算",
-      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/metrics.py",
       "version_or_date": "v0.1",
       "license": "MIT License（手算负结果演示例）",
       "download_method": "调用 npv(0.15, [-100, 60, 60])",
@@ -107,6 +115,37 @@
       "evidence_note": "手算 NPV(15%) = -100 + 60/1.15 + 60/1.15² = -100 + 52.173913 + 45.368620 = -2.457467 万元（约 -2.4575 万元）。负结果含义：资本成本高于项目 IRR(13.0662%) 时项目净现值为负、毁损价值，不能仅凭 IRR 大于零判断项目可行。",
       "model_values": {
         "npv_at_15pct_wan": -2.4574669187145446
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "negative_result_low_price_high_capex_preset",
+      "name": "硬负结果：光伏低电价高造价压力预设（NPV −2,750.02 万元、动态回收期未收回、最小 DSCR 0.78）",
+      "metric_or_scope": "触发条件：光伏电价降至 0.24 元/kWh、单位造价升至 3.50 元/W、年利用小时降至 1,180 h（预设名“光伏·低电价高造价压力情景（示例）”）；模型评估方法：25 年全投资现金流折现与等额本息债务覆盖测算；结果：全投资 NPV -2,750.016609 万元（约 -2,750.02 万元）、IRR 4.24%、最小 DSCR 0.78 倍（<1 无法足额覆盖本息）、动态回收期 None（全期未收回）、蒙特卡洛 NPV<0 概率 96.60%",
+      "value": -2750.016608705949,
+      "unit": "万元（全投资 NPV）",
+      "source_org": "本仓财务评估模型实时计算（renew_eval.metrics.evaluate）",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval/blob/main/renew_eval/config.py",
+      "version_or_date": "当前版本模型与 docs/benchmark_results.json 冻结基准一致",
+      "license": "MIT License（演示参数压力情景负结果，非收益预测或投资建议）",
+      "download_method": "代码内置模型；单次复算：python3 -c \"from renew_eval.config import make_preset; from renew_eval.metrics import evaluate; r=evaluate(make_preset('光伏·低电价高造价压力情景（示例）')); print(r.metrics['project_npv_wan'])\"；全基准复算脚本 python3 scripts/export_readme_figures.py",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "is_point_in_time": false,
+      "evidence_note": "为何不利（非定义性同义反复）：电价下行（0.24 元/kWh）、初始造价上行（3.50 元/W）与资源利用小时偏低（1,180 h）三因素共振时，首年收入仅 1,416 万元，无法覆盖 17,500 万元 CAPEX 的融资成本与本金偿还，导致最小 DSCR 跌破 1 至 0.78、全投资 NPV 深度为负（-2,750.02 万元）、25 年折现现金流无法收回初始投资，独立 MC 模拟亦给出 96.60% 亏损概率。",
+      "model_values": {
+        "tariff_yuan_per_kwh": 0.24,
+        "unit_capex_yuan_per_w": 3.5,
+        "full_load_hours": 1180.0,
+        "capex_wan": 17500.0,
+        "year1_revenue_wan": 1416.0,
+        "project_npv_wan": -2750.016608705949,
+        "project_npv_yuan": -27500166.087059487,
+        "project_irr": 0.04236732101026064,
+        "min_dscr": 0.7792131137725743,
+        "project_dynamic_payback_years": null,
+        "prob_npv_negative": null,
+        "benchmark_json_mc_prob_npv_negative": 0.966
       }
     }
   ]
