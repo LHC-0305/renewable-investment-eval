@@ -90,6 +90,24 @@
       "verification_status": "待核验",
       "used_in_model": false,
       "evidence_note": "绿证单价属强时点型市场数据，本次未在官方交易平台原页核到特定日期成交价，按红线标待核验且不填具体价格、不进入基准收益模型；基准模型只使用内部明确标注的演示电价参数。"
+    },
+    {
+      "id": "negative_result_npv_above_irr",
+      "name": "负结果记录：折现率高于 IRR 时 NPV 转负（资本成本约束边界）",
+      "metric_or_scope": "同一现金流 [-100, 60, 60] 万元，当折现率从 10% 升至 15%（高于 IRR=13.0662%）时，手算 NPV 转为负值 -2.4575 万元",
+      "value": -2.4575,
+      "unit": "万元（r=15% 下的 NPV）",
+      "source_org": "renew_eval.metrics.npv 实算",
+      "url": "https://github.com/LHC-0305/renewable-investment-eval",
+      "version_or_date": "v0.1",
+      "license": "MIT License（手算负结果演示例）",
+      "download_method": "调用 npv(0.15, [-100, 60, 60])",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "手算 NPV(15%) = -100 + 60/1.15 + 60/1.15² = -100 + 52.173913 + 45.368620 = -2.457467 万元（约 -2.4575 万元）。负结果含义：资本成本高于项目 IRR(13.0662%) 时项目净现值为负、毁损价值，不能仅凭 IRR 大于零判断项目可行。",
+      "model_values": {
+        "npv_at_15pct_wan": -2.4574669187145446
+      }
     }
   ]
 }

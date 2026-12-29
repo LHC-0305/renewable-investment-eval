@@ -161,6 +161,20 @@ def repo_extra_checks(data: dict) -> None:
     assert abs(irr_v - hmv["irr"]) < 1e-12 and abs(_npv(irr_v, [-100.0, 60.0, 60.0])) < 1e-9
     assert by_id["external_green_cert_price_pending"]["used_in_model"] is False
 
+    # BEGIN extra handcheck hook
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    from renew_eval.metrics import npv as _npv_f
+
+    _v15 = _npv_f(0.15, [-100.0, 60.0, 60.0])
+    _mv3 = {s["id"]: s for s in data["sources"]}["negative_result_npv_above_irr"]["model_values"][
+        "npv_at_15pct_wan"
+    ]
+    assert abs(_v15 - _mv3) < 1e-12 and _v15 < 0
+    # END extra handcheck hook
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""
