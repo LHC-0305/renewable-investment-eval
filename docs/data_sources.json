@@ -147,6 +147,252 @@
         "prob_npv_negative": null,
         "benchmark_json_mc_prob_npv_negative": 0.966
       }
+    },
+    {
+      "id": "cnesa_2025_10_epc_re",
+      "name": "CNESA 2025-10 储能 EPC 中标均价（RE）",
+      "metric_or_scope": "CNESA 2025 年 10 月储能 EPC 中标均价：4h 791.4 元/kWh（573.9–993.8）、2h 1061.9 元/kWh（512.1–1573.7）",
+      "value": "4h EPC 791.4（573.9–993.8）、2h EPC 1061.9（512.1–1573.7）元/kWh",
+      "unit": "元/kWh",
+      "source_org": "中关村储能产业技术联盟（CNESA）",
+      "url": "https://www.cnesa.org/information/detail/?column_id=2&id=7603",
+      "version_or_date": "2025-11-07（2025年10月月度中标均价发布日，统计期2025-10）",
+      "license": "CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发其原始数据包或数据库",
+      "download_method": "curl 下载 CNESA 官网页面 HTML 核对发布日期与区间数值",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "原页核到 4h EPC 均价 791.4（573.9–993.8）、2h EPC 1061.9（512.1–1573.7）元/kWh。在 RE 中作为公开 EPC 造价敏感性锚点进入 sensitivity.evaluate_public_bess_cost_sensitivity 对照计算（÷1000 转为元/Wh），但不修改默认 PRESET_BESS_BASE 演示造价 1.20 元/Wh，故 used_in_model=false。",
+      "model_values": {
+        "epc_4h_mean": 791.4,
+        "epc_4h_low": 573.9,
+        "epc_4h_high": 993.8,
+        "epc_2h_mean": 1061.9,
+        "sensitivity_rows_npv_wan": [
+          1863.3,
+          1428.3,
+          1023.5,
+          887.3,
+          611.1,
+          1402.2
+        ],
+        "sensitivity_src_sha256": "25e64bb49f4925b96bbe9a66819e54795c119dba9fad822562175a5416cae2d7"
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "cnesa_2025_10_system_re",
+      "name": "CNESA 2025-10 储能系统设备中标均价（RE）",
+      "metric_or_scope": "CNESA 2025 年 10 月储能系统设备中标均价：4h 系统 601.7 元/kWh（411.8–830.0）、2h 576.7（499.75–710.2），含构网溢价注记",
+      "value": "4h 系统 601.7（411.8–830.0）、2h 576.7 元/kWh",
+      "unit": "元/kWh",
+      "source_org": "中关村储能产业技术联盟（CNESA）",
+      "url": "https://www.cnesa.org/information/detail/?column_id=2&id=7603",
+      "version_or_date": "2025-11-07（2025年10月月度中标均价发布日，统计期2025-10）",
+      "license": "CNESA 公开网页统计，仅引用数值并署名 CNESA，不分发原始数据包",
+      "download_method": "curl 下载 CNESA 官网页面 HTML 核对",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方原页已核。系统价（4h 601.7）低于 EPC（4h 791.4）源于交付范围差异，原文注构网型拉高均价；系统价仅作设备层口径参照展示，不进入全口径 EPC 投资 NPV 模型，used_in_model=false。",
+      "model_values": {
+        "sys_4h_mean": 601.7,
+        "sys_4h_low": 411.8,
+        "sys_4h_high": 830.0,
+        "sys_2h_mean": 576.7
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "cesa_2024_epc_history_pending_re",
+      "name": "CESA 2024 储能 EPC 历史时序均价（转载待核验）",
+      "metric_or_scope": "CESA 2024 储能 EPC 中标加权均价 1.175 元/Wh、4h 均价 1.023 元/Wh（储能中国网转载层级，未核 CESA 原始发布页）",
+      "value": "2024 加权 1.175 元/Wh、4h 1.023 元/Wh（转载待核验）",
+      "unit": "元/Wh",
+      "source_org": "CESA（经储能中国网转载）",
+      "url": "https://www.escn.com.cn/news/show-2095311.html",
+      "version_or_date": "2026-12-29（转载页核对日期，CESA 统计年份为2024年）",
+      "license": "行业媒体公开报道，引用数值并注明转载与 CESA 归属，不分发原表",
+      "download_method": "curl 带浏览器 UA 访问转载页核对 1.175/1.023 字样",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "转载页 HTTP 200 且正文含 1.175 与 1.023，但未核 CESA 协会官方原始发布页，按转载层级标待核验、used_in_model=false；仅在 capex_time_series_reference 作历史造价时序参照说明，不进 NPV 模型。",
+      "model_values": {
+        "cesa_2024_weighted_yuan_per_wh": 1.175,
+        "cesa_2024_4h_yuan_per_wh": 1.023
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "bnef_2026_turnkey_forecast_re",
+      "name": "BNEF 2026 中国交钥匙价格与 2036 预测",
+      "metric_or_scope": "BNEF 2026 储能成本调研（2026-12-09 发布）：中国交钥匙均价 75 美元/kWh、全球均价 109、4h 全球 108；2036 中国 4h 交钥匙预测 48 美元/kWh（远期预测）",
+      "value": "中国交钥匙 75、2036 预测 48 美元/kWh",
+      "unit": "美元/kWh",
+      "source_org": "BloombergNEF",
+      "url": "https://about.bnef.com/insights/commodities/energy-storage-costs-2026/",
+      "version_or_date": "2026-12-09（BNEF 官网文章 meta 发布日期）",
+      "license": "BloombergNEF 公开网页摘要，仅引用数值并署名 BNEF，不分发完整报告或原始数据表",
+      "download_method": "curl 下载 BNEF 官网 HTML 核对 meta 发布时间与正文数值",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官网原页已核 75/109/108/48 美元/kWh 及 meta article:published_time=2026-12-09。中国 75 为美元交钥匙设备/集成层（非完整 EPC），2036 的 48 仅为远期预测情景；二者不折算硬套入人民币默认模型，只作国际与远期设备层参照，used_in_model=false。",
+      "model_values": {
+        "china_turnkey_usd_kwh": 75.0,
+        "global_mean_usd_kwh": 109.0,
+        "china_2036_4h_forecast_usd_kwh": 48.0
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "nrel_atb_2025_bess_capex_re",
+      "name": "NREL ATB 2025 公用事业储能 CAPEX 与 FOM 基准",
+      "metric_or_scope": "NREL ATB 2025（2024 年 4h 公用事业电池全口径隔夜 CAPEX）官网图 1 标 $324/kWh，官方 Workbook Moderate 2024 精确折算 $324.345/kWh（2023$ 币值）；RTE 85%、寿命 15 年、FOM 4% 含补容",
+      "value": "2024 4h 全口径 CAPEX $324.345/kWh（网页取整 $324，2023$）",
+      "unit": "美元/kWh（2023$）",
+      "source_org": "NREL（美国国家可再生能源实验室）",
+      "url": "https://atb.nrel.gov/electricity/2025/utility-scale_battery_storage",
+      "version_or_date": "v0.1.0（NREL ATB 2025 年度版本）",
+      "license": "NREL 公开技术报告数据，仅引用数值并注明 NREL ATB 2025，不重新分发官方 Excel 工作簿",
+      "download_method": "下载 NREL ATB 2025 官网 HTML 与官方 2025 Workbook Excel 双重核对",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "Workbook Utility-Scale Battery - R&D 表：Moderate 2024 Battery Energy Cost $234.01/kWh × 4h + Power Cost $361.34/kW = $1,297.38/kW，除以 4h = $324.345/kWh，与 ATB 官网图 1 标注的 $324/kWh（2023$）完全吻合。勘误：审核材料与任务提示词转述的 334 美元/kWh 并非 NREL 2025 官方 2024 4h 值，本仓按官方实证值 $324.345/$324 入对照表并公开说明。NREL FOM 4% 含补容，在 RE 的 BOM_REGIME_NREL_FOM 模式下单独对应 om=4% CAPEX 且 degradation_rate=0（不与容量衰减折减叠加）。作为国际美元全口径 CAPEX 参照不进人民币默认模型，used_in_model=false。",
+      "model_values": {
+        "capex_4h_2024_usd_kwh_exact": 324.345,
+        "capex_web_rounded": 324,
+        "energy_cost_2024_usd_kwh": 234.01,
+        "power_cost_2024_usd_kw": 361.34,
+        "fom_pct": 0.04
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "lazard_v11_lcos_2026_re",
+      "name": "Lazard LCOS v11.0（2026年7月版）",
+      "metric_or_scope": "Lazard Levelized Cost of Storage v11.0（2026 LCOE+ 报告，2026 年 7 月）：100MW/4h 独立储能 Unsubsidized LCOS 210–292 美元/MWh（2h 215–414 美元/MWh）",
+      "value": "4h 210–292（2h 215–414）美元/MWh（不含补贴 ITC）",
+      "unit": "美元/MWh",
+      "source_org": "Lazard",
+      "url": "https://www.lazard.com/media/kcfconhf/lazards-lcoeplus_vf.pdf",
+      "version_or_date": "July 2026（Lazard LCOE+ 2026 报告发布年月，LCOS Version 11.0）",
+      "license": "Lazard 公开报告摘要数值引用并署名 Lazard，不复制分发原报告 PDF 文件",
+      "download_method": "下载官方 PDF 并用 pdftotext 提取 LCOS v11.0 原表核对",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方 PDF（LCOE+ July 2026，LCOS Version 11.0）已下载提取文本核对：原表 Unsubsidized LCOS 行 100MW 4h 为 $210–$292/MWh（均值 $251），2h 为 $215–$414/MWh（均值 $315）；原表列明充电成本假设 $0.04/kWh、运维项含 O&M, Warranty & Augmentation，LCOS 不含 ITC 补贴（含 ITC 情景另列）。作为国际 LCOS 对照带展示，不进人民币默认模型，used_in_model=false。",
+      "model_values": {
+        "lcos_4h_low_usd_mwh": 210,
+        "lcos_4h_high_usd_mwh": 292,
+        "lcos_2h_low_usd_mwh": 215,
+        "lcos_2h_high_usd_mwh": 414,
+        "charging_cost_assump_usd_kwh": 0.04
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "bnef_2026_lcos_78_usd_mwh_re",
+      "name": "BNEF 2026 全球 4h 储能基准 LCOS",
+      "metric_or_scope": "BloombergNEF《Levelized Cost of Electricity 2026》新闻稿（2026-02-18）：全球 4h 电池项目基准 LCOS 降至 78 美元/MWh（2025 年度值，同比 -27%，real 2025$ 币值，不含补贴与税收抵免）",
+      "value": "全球 4h 基准 78 美元/MWh（real 2025$，不含补贴税抵）",
+      "unit": "美元/MWh",
+      "source_org": "BloombergNEF",
+      "url": "https://about.bnef.com/insights/clean-energy/battery-storage-costs-hit-record-lows-as-costs-of-other-clean-power-technologies-increased-bloombergnef/",
+      "version_or_date": "2026-02-18（BNEF 官方新闻稿发布日期，对应2025年度全球基准成本）",
+      "license": "BloombergNEF 官方新闻稿公开内容，仅引用数值并署名 BNEF，不分发原报告数据包",
+      "download_method": "网页正文提取工具读取官方新闻稿全文核对原句与图注",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方新闻稿正文原句核对：global benchmark cost for a four-hour battery project fell 27% year-on-year to $78 per megawatt-hour (MWh) in 2025；图 1 标注币值为 real 2025$，图注明确 Subsidies and tax credits are excluded。与 NREL CAPEX 及 Lazard LCOS 的地域、WACC/融资成本、充电与补贴口径不同，仅并列对照不可直接横比，不进人民币模型，used_in_model=false。",
+      "model_values": {
+        "lcos_global_4h_usd_mwh": 78,
+        "yoy_decline_pct": 27,
+        "year_basis": 2025
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "cec_bess_efficiency_2025_repost_pending_re",
+      "name": "中电联 2025 储能效率转载参考（待核验）",
+      "metric_or_scope": "中电联统计转载：2025 年转换效率 89.23%（14,991/16,796 GWh）、电网侧综合效率 82.21%（7,254/8,823 GWh）、年均循环约 299 次/年（未核中电联官网原文）",
+      "value": "89.23%（转换）/ 82.21%（电网侧综合），299 次/年（转载）",
+      "unit": "%、次/年",
+      "source_org": "中电联（经中国能源新闻网转载）",
+      "url": "https://www.china5e.com/news/news-1205831-1.html",
+      "version_or_date": "v0.1.0（pyproject 0.1）",
+      "license": "转载媒体公开报道，引用数值并注明转载与中电联统计归属，不分发原报告",
+      "download_method": "curl 下载 china5e.com 转载文章正文核对 89.23/82.21/2725 字样",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "转载页正文核到 89.23% 与 82.21%（两种效率统计口径不同，分母分子含站用电范围不同），但中电联官网原始报告页未核，标待核验、used_in_model=false，仅作存量运行统计参照说明，不进模型。",
+      "model_values": {
+        "conversion_eff_repost": 0.8923,
+        "grid_side_comprehensive_eff_repost": 0.8221,
+        "annual_cycles_repost": 299
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "js_bess_station_revenue_case_2025_pending_re",
+      "name": "江苏单站收益结构示例（2025，转载待核验）",
+      "metric_or_scope": "江苏某 100MW/200MWh 独立储能电站 2025 年收益结构（转载中电联摘要）：总收益 2,725 万元 = 价差 1,290 + 容量租赁 730 + 顶峰补贴 705 万元，补贴单价由 0.5 退坡至 0.3 元/kWh",
+      "value": "总 2,725 万元（价差 1,290 / 租赁 730 / 补贴 705）",
+      "unit": "万元（年度收益）、元/kWh",
+      "source_org": "中电联摘要（经中国能源新闻网转载）",
+      "url": "https://www.china5e.com/news/news-1205831-1.html",
+      "version_or_date": "2026-12-29（转载页核对日期，案例统计年度为2025年）",
+      "license": "转载媒体公开报道，引用结构比例并注明来源与案例边界，不分发原始统计表",
+      "download_method": "curl 下载转载页正文核对 2725 与 1290 等分项数值",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "转载页正文同时含 2725 与 1290 数值；由于为单站案例且未核中电联原始报告页与企业披露报表，严格标待核验、used_in_model=false，仅通过 jiangsu_revenue_structure_example 作收益构成结构示例（价差 47.3%、租赁 26.8%、补贴 25.9%），禁止外推均值或进入默认模型。",
+      "model_values": {
+        "total_wan": 2725.0,
+        "arbitrage_wan": 1290.0,
+        "leasing_wan": 730.0,
+        "subsidy_wan": 705.0,
+        "subsidy_old_cny_kwh": 0.5,
+        "subsidy_new_cny_kwh": 0.3
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "js_2025_426_two_track_bg_re",
+      "name": "江苏 426 号分时规则与代理/零售两轨背景",
+      "metric_or_scope": "苏发改价格发〔2025〕426 号（2025-06-01 起执行）：江苏工商业分时电价官方规则（两部制峰平段+80%/谷-65%，基数为工商业用户购电价格平段）；零售用户合同电价不受 426 锁定",
+      "value": "代理购电轨执行政府分时浮动；零售轨按零售合同",
+      "unit": "政策规则（分时浮动基数）",
+      "source_org": "江苏省发展改革委",
+      "url": "https://fzggw.jiangsu.gov.cn/art/2025/4/30/art_284_11557001.html",
+      "version_or_date": "2025-04-30（江苏省发改委官网发布日期，文号苏发改价格发〔2025〕426号）",
+      "license": "中国政府公开发布的政策文件，仅引用文号与政策规则要点，政府公文不附商业再分发许可",
+      "download_method": "下载江苏省发改委官方原页 HTML 核对正文与分时浮动表",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "官方 HTML 原页已核：苏发改价格发〔2025〕426 号，2025-06-01 起执行，基数写“工商业用户购电价格”。按政策分层：代理购电工商业用户执行该政府分时浮动；直接参与市场交易/零售用户按零售套餐与合同结算（叠加 2026-03-01 起施行的发改能源规〔2025〕1656 号“直接交易主体不再人为规定分时电价”，仓内已有 ndrc_2025_1656_re 已复核条目）。作为两轨边界说明，不进默认演示模型，used_in_model=false。",
+      "model_values": {
+        "float_base_text": "工商业用户购电价格（平段）",
+        "is_agency_tou_only": true
+      },
+      "is_point_in_time": true
+    },
+    {
+      "id": "ndrc_2025_136_bg_re",
+      "name": "发改价格〔2025〕136 号新能源上网电价改革背景",
+      "metric_or_scope": "发改价格〔2025〕136 号：深化新能源上网电价市场化改革，新能源上网电量原则上全部入市，建立可持续发展价格结算机制（区分存量与增量）",
+      "value": "新能源上网电量原则上全部入市 + 机制电价结算",
+      "unit": "政策规则",
+      "source_org": "国家发展改革委、国家能源局",
+      "url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20482",
+      "version_or_date": "v0.1.0（pyproject 0.1）",
+      "license": "中国政府公开发布的政策文件，引用文号与政策规则要点，政府公文不附商业再分发许可",
+      "download_method": "抓取国家发改委政府信息公开原页全文核对文号与要点",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "国家发改委政府信息公开正式原页已核全文（发改价格〔2025〕136 号，2025-01-27 印发）。136 号属于发电侧/上网侧电价改革背景（取消强制配储、推动储能容量租赁与独立收益结构重构的背景因素），不能当作储能用户侧充电/放电分时电价直接输入模型，used_in_model=false。",
+      "model_values": {
+        "is_user_side_tariff": false,
+        "mechanism_price_policy": true
+      },
+      "is_point_in_time": false
     }
   ]
 }

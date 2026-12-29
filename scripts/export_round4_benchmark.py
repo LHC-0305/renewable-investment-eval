@@ -266,7 +266,7 @@ def _render_section(res: dict[str, Any]) -> str:
     t = res["triple_root_guard"]
     lines = [
         START_MARK,
-        "## Round-4 硬核修复与性能：向量化 IRR 的 Horner 求值与多根守卫",
+        "## 向量化 IRR 数值稳定性与性能基准：Horner 求值与多根守卫",
         "",
         f"> **口径声明**：{res['data_label']}。基准环境：{res['env']['logical_cpus']} 逻辑核、Python {res['env']['python']}、NumPy {res['env']['numpy']}，3 次重复取中位数（原始秒数在 `docs/round4_benchmark_results.json`）。",
         "",
@@ -285,7 +285,7 @@ def _render_section(res: dict[str, Any]) -> str:
         "- **算法要点**：用 Descartes 非零变号规则 `< 2` 直接跳过 600 点符号扫描；仅对变号数 `>= 2` 的行逐行精确重放标量版的几何网格交叉检查；"
         "二分内层以 `x = 1/(1+r)` 的 Horner 递推替代 `np.power(1+r, t)` 矩阵幂运算。",
         "",
-        "![P5 Round-4 IRR 基准](docs/images/round4_performance_benchmark.png)",
+        "![向量化 IRR 性能基准](docs/images/round4_performance_benchmark.png)",
         "",
         "```bash",
         "python scripts/export_round4_benchmark.py",

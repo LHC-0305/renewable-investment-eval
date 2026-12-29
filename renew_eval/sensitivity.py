@@ -233,7 +233,7 @@ def compute_2d_heatmap(
 
 
 # ---------------------------------------------------------------------------
-# Break-even (NPV=0 root-finding) and safety-margin analysis (A+B Round-3 module)
+# Break-even (NPV=0 root-finding) and safety-margin analysis
 # Added without touching existing functions above so Round-1/2 benchmarks remain identical.
 # ---------------------------------------------------------------------------
 
@@ -568,3 +568,216 @@ def analytic_linear_price_break_even_reference(cfg: ProjectEvalConfig, delta_pri
         "p_star_secant": float(p_star_secant),
         "npv_at_p_star_closed_form_wan": float(res_at_star),
     }
+
+
+# ---------------------------------------------------------------------------
+# Public BESS cost, O&M/augmentation regime, international LCOS & billing-track anchors
+# ---------------------------------------------------------------------------
+
+CNESA_2025_10_SYSTEM_CNY_PER_KWH = {
+    "2h": {"mean": 576.7, "low": 499.75, "high": 710.2},
+    "4h": {"mean": 601.7, "low": 411.8, "high": 830.0},
+}
+CNESA_2025_10_EPC_CNY_PER_KWH = {
+    "2h": {"mean": 1061.9, "low": 512.1, "high": 1573.7},
+    "4h": {"mean": 791.4, "low": 573.9, "high": 993.8},
+}
+CESA_2024_EPC_CNY_PER_WH = {"weighted_all": 1.175, "4h": 1.023}
+NREL_FOM_PCT_INCLUSIVE = 0.04
+
+BOM_REGIME_NREL_FOM = "nrel_fom_4pct_incl_augmentation"
+BOM_REGIME_DEMO_OM = "demo_om_with_capacity_fade"
+
+
+def apply_bess_om_regime(cfg, regime: str, fom_pct: float = NREL_FOM_PCT_INCLUSIVE):
+    """Return a validated ProjectEvalConfig applying ONE mutually exclusive O&M/augmentation regime.
+
+    - BOM_REGIME_NREL_FOM: annual fixed O&M equals fom_pct (default 4%) of initial CAPEX, matching
+      NREL ATB 2025 text that FOM includes battery augmentation. Because augmentation is purchased
+      via FOM to sustain capacity, capacity `degradation_rate` is set to 0 and NO separate augmentation
+      capex or replacement investment is added in this regime.
+    - BOM_REGIME_DEMO_OM: keeps demo `om_yuan_per_kwh_year` (10 CNY/kWh-yr demo) and demo capacity
+      `degradation_rate` (2%/yr) without adding NREL FOM or augmentation capex. No double counting.
+    """
+    from .config import ASSET_BESS
+
+    if cfg.asset_type != ASSET_BESS:
+        raise ValueError("apply_bess_om_regime 仅适用于储能（ASSET_BESS）配置")
+    if regime == BOM_REGIME_NREL_FOM:
+        om_cny_per_kwh_year = float(fom_pct) * cfg.initial_capex_yuan / (cfg.energy_mwh * 1000.0)
+        return cfg.with_updates(om_yuan_per_kwh_year=om_cny_per_kwh_year, degradation_rate=0.0)
+    if regime == BOM_REGIME_DEMO_OM:
+        return cfg.with_updates()
+    raise ValueError(f"未知运维/补容口径 {regime!r}，可选：{BOM_REGIME_NREL_FOM} / {BOM_REGIME_DEMO_OM}")
+
+
+def evaluate_public_bess_cost_sensitivity(base_cfg=None) -> list[dict]:
+    """Evaluate public CNESA EPC/CAPEX anchors under mutually exclusive O&M regimes.
+
+    CNESA EPC prices (CNY/kWh) are converted to CNY/Wh via /1000 for `unit_capex_yuan_per_wh`.
+    Each result uses the existing cash-flow engine (`renew_eval.metrics.evaluate`) and reports
+    pre-tax full-investment NPV (wan yuan), LCOS (CNY/kWh) and project IRR (%). Default preset values
+    are NOT modified; these are explicit public-reference comparison cases.
+    """
+    from .config import PRESET_BESS_BASE, make_preset
+    from .metrics import evaluate
+
+    base = base_cfg if base_cfg is not None else make_preset(PRESET_BESS_BASE)
+    anchors = [
+        (
+            "CNESA 2025-10 4h EPC 区间下沿",
+            CNESA_2025_10_EPC_CNY_PER_KWH["4h"]["low"],
+            "EPC",
+            BOM_REGIME_DEMO_OM,
+        ),
+        ("CNESA 2025-10 4h EPC 均价", CNESA_2025_10_EPC_CNY_PER_KWH["4h"]["mean"], "EPC", BOM_REGIME_DEMO_OM),
+        (
+            "CNESA 2025-10 4h EPC 区间上沿",
+            CNESA_2025_10_EPC_CNY_PER_KWH["4h"]["high"],
+            "EPC",
+            BOM_REGIME_DEMO_OM,
+        ),
+        (
+            "CNESA 2025-10 2h EPC 均价",
+            CNESA_2025_10_EPC_CNY_PER_KWH["2h"]["mean"],
+            "EPC(2h设备口径套用当前2h容量模型)",
+            BOM_REGIME_DEMO_OM,
+        ),
+        ("仓内默认演示造价基准 1.20 元/Wh（EPC 演示标签）", 1200.0, "EPC(演示)", BOM_REGIME_DEMO_OM),
+        (
+            "CNESA 2025-10 4h EPC 均价 + NREL FOM 4%含补容口径",
+            CNESA_2025_10_EPC_CNY_PER_KWH["4h"]["mean"],
+            "EPC+NREL FOM",
+            BOM_REGIME_NREL_FOM,
+        ),
+    ]
+    rows: list[dict] = []
+    for label, cny_per_kwh, scope, regime in anchors:
+        cfg0 = base.with_updates(unit_capex_yuan_per_wh=float(cny_per_kwh) / 1000.0)
+        cfg1 = apply_bess_om_regime(cfg0, regime)
+        m = evaluate(cfg1).metrics
+        rows.append(
+            {
+                "label": label,
+                "unit_capex_cny_per_wh": round(cfg1.unit_capex_yuan_per_wh, 4),
+                "om_regime": regime,
+                "degradation_rate": cfg1.degradation_rate,
+                "om_year1_wan": round(cfg1.om_year1_yuan / 1e4, 4),
+                "project_npv_wan": round(float(m["project_npv_wan"]), 2),
+                "lcos_cny_per_kwh": round(float(m["lcos_yuan_per_kwh"]), 4)
+                if m.get("lcos_yuan_per_kwh") is not None
+                else None,
+                "project_irr_pct": round(float(m["project_irr"]) * 100, 2)
+                if m.get("project_irr") is not None
+                else None,
+                "delivery_scope": scope,
+            }
+        )
+    return rows
+
+
+def capex_time_series_reference() -> dict:
+    """Return historical-to-current cost time-series reference dict (CESA 2024 vs CNESA 2025-10).
+
+    CESA 2024 values come from a trade-media repost (verification_status='待核验' in manifest) and are
+    for time-series context only (never fed into NPV model). CNESA figures are 2025-10 monthly averages.
+    """
+    return {
+        "cesa_2024_epc_weighted_cny_per_wh": CESA_2024_EPC_CNY_PER_WH["weighted_all"],
+        "cesa_2024_epc_4h_cny_per_wh": CESA_2024_EPC_CNY_PER_WH["4h"],
+        "cnesa_2025_10_epc_4h_cny_per_kwh": CNESA_2025_10_EPC_CNY_PER_KWH["4h"]["mean"],
+        "cnesa_2025_10_epc_2h_cny_per_kwh": CNESA_2025_10_EPC_CNY_PER_KWH["2h"]["mean"],
+        "caveat": "CESA 2024 为行业媒体转载年度加权值（待核验原报告、不进模型），CNESA 为 2025-10 单月均价且区分 4h/2h；机构统计样本与时长结构不同，仅作造价时序参照，不直接计算同口径降幅。",
+    }
+
+
+def international_lcos_benchmark_table() -> dict:
+    """Return international BESS cost & LCOS comparison band with explicit non-comparability boundaries.
+
+    NREL CAPEX verified from official ATB 2025 webpage Figure 1 and official Workbook Excel
+    (Moderate 2024: Energy $234.01/kWh*4h + Power $361.34/kW = $1297.38/kW -> $324.345/kWh, rounded $324).
+    """
+    rows = [
+        {
+            "source": "NREL ATB 2025（美国公用事业级储能规划基准）",
+            "capex_2024_4h_usd_per_kwh": 324.345,
+            "capex_web_fig_rounded_usd_per_kwh": 324,
+            "lcos_usd_per_mwh": None,
+            "physical_boundary": "60 MW / 240 MWh（4h）公用事业级锂电系统全口径隔夜 CAPEX（overnight CAPEX）",
+            "efficiency_point": "交流侧往返效率 RTE 85%（另寿命 15 年、FOM 4% of CAPEX 含补容）",
+            "region": "美国（NREL 成本模型与公用事业项目假设）",
+            "year_currency": "2023 年美元（2023$）",
+            "charging_and_subsidy_inclusion": "CAPEX 指标本身不含充电电费；LCOS 项若另算须单独声明充电成本假设，本表不填未在官方原页直接核到的 LCOS 数",
+        },
+        {
+            "source": "Lazard LCOS v11.0（LCOE+ 报告，2026 年 7 月）",
+            "capex_2024_4h_usd_per_kwh": None,
+            "capex_web_fig_rounded_usd_per_kwh": None,
+            "lcos_usd_per_mwh_low": 210,
+            "lcos_usd_per_mwh_high": 292,
+            "lcos_2h_usd_per_mwh": "215–414",
+            "physical_boundary": "独立公用事业级储能 100 MW / 4h（Utility-Scale Standalone）",
+            "efficiency_point": "LCOS 口径含往返效率与站用电损耗假设（详见报告原表）",
+            "region": "Lazard 模型口径（美元计价，含美国项目融资与成本假设）",
+            "year_currency": "2026 年 7 月版模型币值（LCOS v11.0）",
+            "charging_and_subsidy_inclusion": "Unsubsidized（不含 ITC 补贴）210–292 美元/MWh，分子含充电成本（原表充电电价假设 $0.04/kWh）且运维项含 O&M, Warranty & Augmentation；含 ITC 情景在报告原表另列",
+        },
+        {
+            "source": "BloombergNEF Levelized Cost of Electricity 2026（2026-02-18 新闻稿）",
+            "capex_2024_4h_usd_per_kwh": None,
+            "capex_web_fig_rounded_usd_per_kwh": None,
+            "lcos_usd_per_mwh_low": 78,
+            "lcos_usd_per_mwh_high": 78,
+            "physical_boundary": "全球 4h 电池储能项目（4-hour battery project）",
+            "efficiency_point": "BNEF 项目平准化成本模型口径（按融资成本日期 LCOE 模型）",
+            "region": "全球基准（产能/项目加权平均口径）",
+            "year_currency": "2025 年不变美元（real 2025$），对应 2025 年度全球基准成本（同比 -27%）",
+            "charging_and_subsidy_inclusion": "原文图注明确不含补贴与税收抵免（Subsidies and tax credits are excluded）；LCOS 项目平准化成本含充电与资本摊销",
+        },
+    ]
+    return {
+        "rows": rows,
+        "nrel_334_erratum_note": "任务与审核材料曾列示 NREL 4h CAPEX 334 美元/kWh；经 NREL ATB 2025 官网图 1（标 $324/kWh，2023$）与官方 Workbook（2025_v2）双重核对，2024 Moderate 能量成本 $234.01/kWh×4h + 功率成本 $361.34/kW = $1,297.38/kW，折每 kWh 为 $324.345（图取整 $324），并非 334。本仓采用官方实证值并记录勘误。",
+        "comparability_note": "三地指标存在地域（美国/模型口径/全球平均）、融资利率与 WACC 假设（BNEF 按最新市场融资估计、Lazard 自有资本成本假设）、币值年份（2023$ / 2026模型币值 / real 2025$）、物理边界（全口径隔夜 CAPEX 每 kWh vs 每 MWh 的 LCOS）及是否含充电成本与补贴/ITC 的系统差异，严禁直接比大小或简单汇率换算套用为项目收益。",
+    }
+
+
+def jiangsu_revenue_structure_example() -> dict:
+    """Return single-station revenue-structure example for Jiangsu 100 MW / 200 MWh BESS (2025).
+
+    Structure-only illustration: never extrapolate to provincial averages or inject into model defaults.
+    Figures are from a trade-media repost of CEC summary (manifest status='待核验', used_in_model=False).
+    """
+    parts = {
+        "arbitrage_wan": 1290.0,
+        "capacity_leasing_wan": 730.0,
+        "peak_shaving_subsidy_wan": 705.0,
+    }
+    total = sum(parts.values())
+    shares = {k: round(v / total, 4) for k, v in parts.items()}
+    return {
+        "station_scale": "100 MW / 200 MWh（江苏某独立储能电站 2025 年案例）",
+        "total_revenue_wan": total,
+        **parts,
+        "shares": shares,
+        "revenue_per_kw_year_cny": round(total * 10000.0 / (100 * 1000.0), 2),
+        "subsidy_price_2023_2024_cny_kwh": 0.5,
+        "subsidy_price_2025_to_2026_01_cny_kwh": 0.3,
+        "boundary_note": "单案例收益结构示例，严禁外推全省均值或作模型默认参数；收益分项含补贴与容量租赁，与 CAISO 2025 全市场平均净市场收益 45 美元/kW·年（不含租赁/补贴）口径不同，不可等值横比。原始披露报表未核，转载页同时载有 2725 与 1290 万元数值，manifest 标待核验且 used_in_model=false。",
+    }
+
+
+def user_side_billing_tracks() -> list[dict]:
+    """Describe agency vs retail user billing tracks and their alignment with NDRC 1656 and JS 426."""
+    return [
+        {
+            "track": "代理购电工商业用户轨（agency）",
+            "price_formation": "由电网企业代理购电价格按月公布，执行政府分时浮动规则（如江苏苏发改价格发〔2025〕426 号）；426 浮动基数为工商业用户购电价格（平段）。",
+            "model_usage": "模型 charge_price_yuan_per_kwh / discharge_price_yuan_per_kwh 可由用户代入对应月份代理购电分时表数值；仓内默认 0.30 / 1.05 元/kWh 仍为演示参数。",
+        },
+        {
+            "track": "零售市场交易用户轨（retail）",
+            "price_formation": "直接参与市场交易的零售用户按售电公司零售套餐/合同约定电价结算；按发改能源规〔2025〕1656 号（2026-03-01 起）直接交易主体不再人为规定分时电价；江苏 2027 年零售指引（苏电交易〔2026〕11 号，交易中心原页待核验）拟规范零售分时形成，426 政府分时浮动不锁定零售价差。",
+            "model_usage": "储能收益取决于零售合同的实际分时价差与套餐条款，不可套用 426 浮动比例推导零售价差，须以实际合同输入模型。",
+        },
+    ]

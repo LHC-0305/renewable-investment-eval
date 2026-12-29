@@ -185,6 +185,66 @@ def repo_extra_checks(data: dict) -> None:
         "npv_at_15pct_wan"
     ]
     assert abs(_v15 - _mv3) < 1e-12 and _v15 < 0
+    # --- Public BESS cost anchors, LCOS band & regime exclusivity checks ---
+    import hashlib as _hashlib
+
+    from renew_eval import sensitivity as _sens
+    from renew_eval.config import PRESET_BESS_BASE as _PBB
+    from renew_eval.config import make_preset as _make_p
+
+    _src_sens_sha = _hashlib.sha256((ROOT / "renew_eval/sensitivity.py").read_bytes()).hexdigest()
+    _rows_now = _sens.evaluate_public_bess_cost_sensitivity()
+    _mv_epc_r = by_id["cnesa_2025_10_epc_re"]["model_values"]
+    assert _mv_epc_r["sensitivity_rows_npv_wan"] == [r["project_npv_wan"] for r in _rows_now], (
+        "公开造价敏感性行 NPV 与实时模型输出不一致"
+    )
+    assert _mv_epc_r.get("sensitivity_src_sha256") == _src_sens_sha, "sensitivity.py 源码哈希漂移"
+
+    _base_b = _make_p(_PBB)
+    _c_fom = _sens.apply_bess_om_regime(_base_b, _sens.BOM_REGIME_NREL_FOM)
+    assert abs(_c_fom.om_year1_yuan - _sens.NREL_FOM_PCT_INCLUSIVE * _base_b.initial_capex_yuan) < 1e-6
+    assert _c_fom.degradation_rate == 0.0, "NREL FOM 含补容口径不得再叠加容量衰减折减"
+    _c_demo = _sens.apply_bess_om_regime(_base_b, _sens.BOM_REGIME_DEMO_OM)
+    assert (
+        _c_demo.degradation_rate == _base_b.degradation_rate
+        and _c_demo.om_yuan_per_kwh_year == _base_b.om_yuan_per_kwh_year
+    )
+
+    _lc = _sens.international_lcos_benchmark_table()["rows"]
+    _mv_nrel_r = by_id["nrel_atb_2025_bess_capex_re"]["model_values"]
+    assert _lc[0]["capex_2024_4h_usd_per_kwh"] == _mv_nrel_r["capex_4h_2024_usd_kwh_exact"] == 324.345
+    assert (
+        abs(_lc[1]["lcos_usd_per_mwh_low"] - 210) < 1e-9 and abs(_lc[1]["lcos_usd_per_mwh_high"] - 292) < 1e-9
+    )
+    assert abs(_lc[2]["lcos_usd_per_mwh_low"] - 78) < 1e-9
+
+    _ex_js = _sens.jiangsu_revenue_structure_example()
+    assert (
+        abs(
+            _ex_js["arbitrage_wan"]
+            + _ex_js["capacity_leasing_wan"]
+            + _ex_js["peak_shaving_subsidy_wan"]
+            - _ex_js["total_revenue_wan"]
+        )
+        < 1e-9
+    )
+    _mv_j = by_id["js_bess_station_revenue_case_2025_pending_re"]["model_values"]
+    assert (
+        abs(_ex_js["total_revenue_wan"] - _mv_j["total_wan"]) < 1e-9
+        and by_id["js_bess_station_revenue_case_2025_pending_re"]["used_in_model"] is False
+    )
+
+    _non_cc_pref = ("nrel_", "cnesa_", "bnef_", "lazard_", "ndrc_", "js_2025_426")
+    for _s in data["sources"]:
+        _lic = str(_s.get("license", ""))
+        if _s["id"].startswith(_non_cc_pref):
+            assert "CC BY" not in _lic and "Creative Commons" not in _lic, (
+                f"{_s['id']} 非开源政府/机构条目不得标 CC BY"
+            )
+        if _s["verification_status"] == "待核验":
+            assert _s["used_in_model"] is False, f"{_s['id']} 待核验条目禁止 used_in_model=true"
+    _rtxt = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert _src_sens_sha in _rtxt, "README 缺少 sensitivity.py 的 SHA-256 锚点记录"
     # END extra handcheck hook
 
     # RE 压力预设硬负结果实时模型重算 + 冻结 JSON + README 对账

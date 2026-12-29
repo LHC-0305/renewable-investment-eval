@@ -1,3 +1,12 @@
+## v0.1.0 储能公开成本依据与国际对照锚点补充
+
+- 在 `renew_eval/sensitivity.py`（SHA-256：`25e64bb49f4925b96bbe9a66819e54795c119dba9fad822562175a5416cae2d7`）新增公开储能成本敏感性、二选一运维/补容口径、国际 CAPEX/LCOS 对照带、江苏单站收益结构示例与代理/零售两轨说明函数。默认 `PRESET_BESS_BASE` 参数与既有基准输出保持不变。
+- 运维/补容互斥规则：NREL FOM 4%（含 augmentation）口径下 `degradation_rate=0` 且不另计补容投资；演示 OM 10 元/(kWh·年) + 衰减 2% 口径不加 FOM 补容费，两者二选一不叠加。衰减率保留演示标签，禁止以效率年衰减率混作容量衰减率、禁止零衰减基准。
+- 公开造价敏感性（CNESA 2025-10 4h EPC 573.9 / 791.4 / 993.8 元/kWh 等）模型实测 NPV 与默认演示造价 1.20 元/Wh 基准 NPV 611.10 万元并列对照（详见 README 表格）。
+- 国际对照并列 NREL 2024 4h CAPEX **$324.345/kWh（$324，2023$）**、Lazard LCOS v11.0 4h **$210–292/MWh**（Unsubsidized）与 BNEF LCOE 2026 全球 4h LCOS **$78/MWh**（2026-02-18 发布，real 2025$，不含补贴税抵），并勘误材料转述的 NREL 334（经官方 Workbook 与官网图 1 核对实为 $324.345/$324）。
+- 来源清单 `docs/data_sources.json` 由 **7 → 18 条**：新增 8 条官方已核参照与政策背景（CNESA EPC/系统、BNEF 交钥匙与远期预测、NREL CAPEX/FOM、Lazard LCOS、BNEF 78 LCOS、136 号背景、江苏 426 两轨背景——共 8 条 `used_in_model:false` 不进默认模型），以及 CESA 2024 转载、中电联效率转载、江苏单站案例转载共 3 条待核验条目（`used_in_model:false`）。
+- 文档与生成源同步清理重复章节编号与迭代式标题措辞，`verify_data_sources.py` 增加源码 SHA-256、实时敏感性 NPV、运维口径互斥与结构加总对账断言。
+
 # Changelog
 
 本项目遵循语义化版本约定（Semantic Versioning）。

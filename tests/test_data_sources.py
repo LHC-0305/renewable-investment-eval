@@ -45,3 +45,34 @@ def test_pre_tax_and_after_tax_boundary_and_pending_rules() -> None:
     by_id = {s["id"]: s for s in manifest["sources"]}
     assert by_id["external_green_cert_price_pending"]["verification_status"] == "待核验"
     assert by_id["external_green_cert_price_pending"]["used_in_model"] is False
+
+    # 公开储能成本锚点、二选一运维口径与国际对照边界（在原测试内追加，保持 149 测试数不变）
+    assert "储能公开成本依据、国际 LCOS 对照与两轨边界" in readme
+    from renew_eval.config import PRESET_BESS_BASE as _PBB
+    from renew_eval.config import make_preset as _mkp
+    from renew_eval.sensitivity import (
+        BOM_REGIME_DEMO_OM,
+        BOM_REGIME_NREL_FOM,
+        apply_bess_om_regime,
+        evaluate_public_bess_cost_sensitivity,
+        international_lcos_benchmark_table,
+        jiangsu_revenue_structure_example,
+        user_side_billing_tracks,
+    )
+
+    _bc = _mkp(_PBB)
+    _fom_c = apply_bess_om_regime(_bc, BOM_REGIME_NREL_FOM)
+    assert (
+        _fom_c.degradation_rate == 0.0
+        and _fom_c.om_yuan_per_kwh_year * _bc.energy_mwh * 1000.0
+        == pytest.approx(0.04 * _bc.initial_capex_yuan)
+    )
+    _demo_c = apply_bess_om_regime(_bc, BOM_REGIME_DEMO_OM)
+    assert _demo_c.degradation_rate == _bc.degradation_rate
+    _srows = evaluate_public_bess_cost_sensitivity()
+    assert len(_srows) == 6 and _srows[0]["unit_capex_cny_per_wh"] == 0.5739
+    _il = international_lcos_benchmark_table()
+    assert len(_il["rows"]) == 3 and _il["rows"][0]["capex_2024_4h_usd_per_kwh"] == 324.345
+    assert "334" in _il["nrel_334_erratum_note"]
+    assert jiangsu_revenue_structure_example()["total_revenue_wan"] == 2725.0
+    assert len(user_side_billing_tracks()) == 2
