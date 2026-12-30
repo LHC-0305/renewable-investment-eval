@@ -271,7 +271,7 @@ def repo_extra_checks(data: dict) -> None:
     check_b4_carbon_scenarios(data)
 
 
-# Batch-4 dated carbon/CCER/GEC scenario anti-drift bindings (code module <-> manifest <-> verify constants)
+# dated-carbon dated carbon/CCER/GEC scenario anti-drift bindings (code module <-> manifest <-> verify constants)
 _B4_CARBON_EXPECTED_VALUE = {
     "b4p_cea_2024_close": 97.49,
     "b4p_cea_2024_band": "69—106",
@@ -524,12 +524,12 @@ _B4_CARBON_EXPECTED_MV = {
 
 
 def check_b4_carbon_scenarios(data: dict) -> None:
-    """Verify Batch-4 carbon scenarios: boundary non-empty, trace-only status, code & manifest triple lock."""
+    """Verify dated-carbon carbon scenarios: boundary non-empty, trace-only status, code & manifest triple lock."""
     import importlib
 
     b4 = [s for s in data["sources"] if s.get("audit_pack") == "carbon_price"]
     assert len(b4) == len(_B4_CARBON_EXPECTED_VALUE), (
-        f"第四批碳包条目数不符: {len(b4)} != {len(_B4_CARBON_EXPECTED_VALUE)}"
+        f"带日期情景碳包条目数不符: {len(b4)} != {len(_B4_CARBON_EXPECTED_VALUE)}"
     )
     for item in data["sources"]:
         if item.get("audit_pack") or "boundary" in item:
@@ -541,10 +541,10 @@ def check_b4_carbon_scenarios(data: dict) -> None:
             or item.get("verification_status") == "待核验"
         ):
             assert item["used_in_model"] is False, f"待核验条目 {item['id']} 严禁 used_in_model:true"
-    # All Batch-4 carbon price entries stay out of baseline model (used_in_model is False)
+    # All dated-carbon carbon price entries stay out of baseline model (used_in_model is False)
     for s in b4:
         assert s["used_in_model"] is False, (
-            f"第四批碳价/CCER/绿证情景条目 {s['id']} 只作带日期情景/留痕，不得进基准模型"
+            f"带日期情景碳价/CCER/绿证情景条目 {s['id']} 只作带日期情景/留痕，不得进基准模型"
         )
         assert s["version_or_date"] and any(ch.isdigit() for ch in str(s["version_or_date"])), (
             f"{s['id']} 缺少日期/期间"
@@ -598,11 +598,314 @@ def check_b4_carbon_scenarios(data: dict) -> None:
         raise AssertionError("5% CCER offset cap not enforced")
     except ValueError:
         pass
+    check_price_scenario_locks(data, "renew_eval.price_scenarios")
     try:
         ps.gec_price_for_new_project("2026-10", 2024)
         raise AssertionError("old-vintage GEC used for new project was not blocked")
     except ValueError:
         pass
+
+
+# Dated carbon scenario anti-drift snapshots (code module <-> manifest <-> verify constants)
+_EXPECTED_GEC_FLAT = {
+    "gec_2025_annual_vintage_2023.is_current_vintage": False,
+    "gec_2025_annual_vintage_2023.source_tier": "L1",
+    "gec_2025_annual_vintage_2023.value": 0.72,
+    "gec_2025_annual_vintage_2024.is_current_vintage": False,
+    "gec_2025_annual_vintage_2024.source_tier": "L1",
+    "gec_2025_annual_vintage_2024.value": 2.12,
+    "gec_2025_annual_vintage_2025.is_current_vintage": True,
+    "gec_2025_annual_vintage_2025.source_tier": "L1",
+    "gec_2025_annual_vintage_2025.value": 5.57,
+    "gec_2026_03_vintage_2024.is_current_vintage": False,
+    "gec_2026_03_vintage_2024.source_tier": "L1",
+    "gec_2026_03_vintage_2024.value": 2.08,
+    "gec_2026_03_vintage_2025.is_current_vintage": False,
+    "gec_2026_03_vintage_2025.source_tier": "L1",
+    "gec_2026_03_vintage_2025.value": 5.95,
+    "gec_2026_03_vintage_2026.is_current_vintage": True,
+    "gec_2026_03_vintage_2026.source_tier": "L1",
+    "gec_2026_03_vintage_2026.value": 7.76,
+    "gec_2026_04_vintage_2024.is_current_vintage": False,
+    "gec_2026_04_vintage_2024.source_tier": "L1",
+    "gec_2026_04_vintage_2024.value": 1.12,
+    "gec_2026_04_vintage_2025.is_current_vintage": False,
+    "gec_2026_04_vintage_2025.source_tier": "L1",
+    "gec_2026_04_vintage_2025.value": 4.63,
+    "gec_2026_04_vintage_2026.is_current_vintage": True,
+    "gec_2026_04_vintage_2026.source_tier": "L1",
+    "gec_2026_04_vintage_2026.value": 5.84,
+    "gec_2026_05_vintage_2024.is_current_vintage": False,
+    "gec_2026_05_vintage_2024.source_tier": "L1",
+    "gec_2026_05_vintage_2024.value": 1.03,
+    "gec_2026_05_vintage_2025.is_current_vintage": False,
+    "gec_2026_05_vintage_2025.source_tier": "L1",
+    "gec_2026_05_vintage_2025.value": 4.31,
+    "gec_2026_05_vintage_2026.is_current_vintage": True,
+    "gec_2026_05_vintage_2026.source_tier": "L1",
+    "gec_2026_05_vintage_2026.value": 5.76,
+    "gec_2026_06_vintage_2024.is_current_vintage": False,
+    "gec_2026_06_vintage_2024.source_tier": "L1",
+    "gec_2026_06_vintage_2024.value": 1.29,
+    "gec_2026_06_vintage_2025.is_current_vintage": False,
+    "gec_2026_06_vintage_2025.source_tier": "L1",
+    "gec_2026_06_vintage_2025.value": 4.05,
+    "gec_2026_06_vintage_2026.is_current_vintage": True,
+    "gec_2026_06_vintage_2026.source_tier": "L1",
+    "gec_2026_06_vintage_2026.value": 5.96,
+    "gec_2026_07_vintage_2024.is_current_vintage": False,
+    "gec_2026_07_vintage_2024.source_tier": "L1",
+    "gec_2026_07_vintage_2024.value": 0.83,
+    "gec_2026_07_vintage_2025.is_current_vintage": False,
+    "gec_2026_07_vintage_2025.source_tier": "L1",
+    "gec_2026_07_vintage_2025.value": 3.26,
+    "gec_2026_07_vintage_2026.is_current_vintage": True,
+    "gec_2026_07_vintage_2026.source_tier": "L1",
+    "gec_2026_07_vintage_2026.value": 6.1,
+    "gec_2026_08_vintage_2024.is_current_vintage": False,
+    "gec_2026_08_vintage_2024.source_tier": "L1",
+    "gec_2026_08_vintage_2024.value": 0.61,
+    "gec_2026_08_vintage_2025.is_current_vintage": False,
+    "gec_2026_08_vintage_2025.source_tier": "L1",
+    "gec_2026_08_vintage_2025.value": 3.21,
+    "gec_2026_08_vintage_2026.is_current_vintage": True,
+    "gec_2026_08_vintage_2026.source_tier": "L1",
+    "gec_2026_08_vintage_2026.value": 6.32,
+    "gec_2026_09_vintage_2024.is_current_vintage": False,
+    "gec_2026_09_vintage_2024.source_tier": "L1",
+    "gec_2026_09_vintage_2024.value": 0.56,
+    "gec_2026_09_vintage_2025.is_current_vintage": False,
+    "gec_2026_09_vintage_2025.source_tier": "L1",
+    "gec_2026_09_vintage_2025.value": 1.6,
+    "gec_2026_09_vintage_2026.is_current_vintage": True,
+    "gec_2026_09_vintage_2026.source_tier": "L1",
+    "gec_2026_09_vintage_2026.value": 6.16,
+    "gec_2026_10_vintage_2024.is_current_vintage": False,
+    "gec_2026_10_vintage_2024.source_tier": "L1",
+    "gec_2026_10_vintage_2024.value": 0.59,
+    "gec_2026_10_vintage_2025.is_current_vintage": False,
+    "gec_2026_10_vintage_2025.source_tier": "L1",
+    "gec_2026_10_vintage_2025.value": 2.34,
+    "gec_2026_10_vintage_2026.is_current_vintage": True,
+    "gec_2026_10_vintage_2026.source_tier": "L1",
+    "gec_2026_10_vintage_2026.value": 5.92,
+}
+_EXPECTED_BAND_FLAT = {
+    "b4p_fu_2025_11_cea.band_values.high": 55.42,
+    "b4p_fu_2025_11_cea.band_values.low": 47.59,
+    "b4p_fu_2025_11_cea.band_values.mid": 51.51,
+    "b4p_fu_2025_11_cea.source_tier": "L2",
+    "b4p_fu_2026_07_11_cea.band_values.m2026_07": 81.42,
+    "b4p_fu_2026_07_11_cea.band_values.m2026_08": 91.04,
+    "b4p_fu_2026_07_11_cea.band_values.m2026_09": 95.16,
+    "b4p_fu_2026_07_11_cea.band_values.m2026_10": 94.27,
+    "b4p_fu_2026_07_11_cea.band_values.m2026_11": 95.66,
+    "b4p_fu_2026_07_11_cea.source_tier": "L2",
+    "b4p_fu_2026_08_ccer.band_values.high": 96.0,
+    "b4p_fu_2026_08_ccer.band_values.low": 87.33,
+    "b4p_fu_2026_08_ccer.band_values.mid": 91.67,
+    "b4p_fu_2026_08_ccer.source_tier": "L2",
+    "b4p_fu_2026_11_ccer.band_values.high": 97.75,
+    "b4p_fu_2026_11_ccer.band_values.low": 92.19,
+    "b4p_fu_2026_11_ccer.band_values.mid": 94.97,
+    "b4p_fu_2026_11_ccer.source_tier": "L2",
+    "b4p_fu_2026_12_cea.band_values.high": 95.53,
+    "b4p_fu_2026_12_cea.band_values.low": 85.72,
+    "b4p_fu_2026_12_cea.band_values.mid": 90.62,
+    "b4p_fu_2026_12_cea.source_tier": "L2",
+    "b4p_fu_cea202612_track.band_values.rep2026_07": 87.59,
+    "b4p_fu_cea202612_track.band_values.rep2026_08": 91.59,
+    "b4p_fu_cea202612_track.band_values.rep2026_09": 96.82,
+    "b4p_fu_cea202612_track.band_values.rep2026_10": 95.64,
+    "b4p_fu_cea202612_track.band_values.rep2026_11": 95.0,
+    "b4p_fu_cea202612_track.source_tier": "L2",
+    "ccer_2025_daily_avg_band.high": 107.36,
+    "ccer_2025_daily_avg_band.low": 50.84,
+    "ccer_2025_daily_avg_band.source_tier": "L1",
+    "ccer_20261225_market_derived.source_tier": "L1",
+    "ccer_20261225_market_derived.value": 88.95,
+    "ccer_2026_h1_qual.approx": 80.0,
+    "ccer_2026_h1_qual.source_tier": "L1",
+    "cea_2024_close_band.high": 106.0,
+    "cea_2024_close_band.low": 69.0,
+    "cea_2024_close_band.source_tier": "L1",
+    "cea_2025_q1_3_close_band.high": 98.0,
+    "cea_2025_q1_3_close_band.low": 57.0,
+    "cea_2025_q1_3_close_band.source_tier": "L1",
+    "cea_ccer_2026_h1_qual.approx": 80.0,
+    "cea_ccer_2026_h1_qual.source_tier": "L1",
+    "gec_price_index_2026_10.points": 186.2,
+    "gec_price_index_2026_10.source_tier": "L1",
+    "gec_price_index_2026_11.points": 226.7,
+    "gec_price_index_2026_11.source_tier": "L1",
+}
+_EXPECTED_OFF_FLAT = {
+    "ccer_day_2025_08_18.derived": "",
+    "ccer_day_2025_08_18.value": 78.0,
+    "ccer_listed_2026_12_22.derived": "",
+    "ccer_listed_2026_12_22.value": 87.74,
+    "ccer_listed_2026_12_25.derived": "",
+    "ccer_listed_2026_12_25.value": 88.59,
+    "ccer_offshore_wind_2025.derived": "",
+    "ccer_offshore_wind_2025.value": 69.27,
+    "ccer_solar_thermal_2025.derived": "",
+    "ccer_solar_thermal_2025.value": 81.58,
+    "ccer_vwap_2025.derived": "",
+    "ccer_vwap_2025.value": 70.76,
+    "ccer_vwap_2025_12.derived": "",
+    "ccer_vwap_2025_12.value": 85.0,
+    "cea_auction_2025_07_16.derived": "成交额/成交量",
+    "cea_auction_2025_07_16.value": 75.17,
+    "cea_auction_cum_2026_08.derived": "成交额/成交量",
+    "cea_auction_cum_2026_08.value": 58.3,
+    "cea_close_2024_12_31.derived": "",
+    "cea_close_2024_12_31.value": 97.49,
+    "cea_close_2025_08_31.derived": "",
+    "cea_close_2025_08_31.value": 69.3,
+    "cea_close_2025_12_31.derived": "",
+    "cea_close_2025_12_31.value": 74.63,
+    "cea_close_2026_08_31.derived": "",
+    "cea_close_2026_08_31.value": 97.9,
+    "cea_vwap_2024.derived": "成交额/成交量",
+    "cea_vwap_2024.value": 96.02,
+    "cea_vwap_2025.derived": "",
+    "cea_vwap_2025.value": 62.36,
+    "cea_vwap_2025_12.derived": "",
+    "cea_vwap_2025_12.value": 65.43,
+    "gdea_snapshot_2026_12_15.derived": "",
+    "gdea_snapshot_2026_12_15.value": 47.88,
+}
+
+
+def _iter_strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from _iter_strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _iter_strings(v)
+
+
+def check_price_scenario_locks(data: dict, module_name: str) -> None:
+    """Lock GEC_BY_VINTAGE, SENSITIVITY_BANDS and OFFICIAL_PRICE_SCENARIOS against drift."""
+    import datetime as _dt
+    import importlib as _il
+    import re as _re
+
+    ps = _il.import_module(module_name)
+
+    # Remove GEC keys that overlap naming-wise by comparing each registry against its own subset explicitly
+    diffs = []
+    for label, got, exp in (
+        ("GEC_BY_VINTAGE", flat_map_g(ps.GEC_BY_VINTAGE), _EXPECTED_GEC_FLAT),
+        ("SENSITIVITY_BANDS", flat_map_b(ps.SENSITIVITY_BANDS), _EXPECTED_BAND_FLAT),
+        ("OFFICIAL_PRICE_SCENARIOS", flat_map_off(ps.OFFICIAL_PRICE_SCENARIOS), _EXPECTED_OFF_FLAT),
+    ):
+        if got != exp:
+            for k in sorted(set(got) | set(exp)):
+                if got.get(k) != exp.get(k):
+                    diffs.append(f"{label}:{k}={got.get(k)!r} (期望 {exp.get(k)!r})")
+    assert not diffs, f"price_scenarios 防漂移锁触发（代码被改动）：{diffs[:6]}"
+
+    by_id = {s["id"]: s for s in data["sources"]}
+    # Full non-empty boundary guard for every manifest entry
+    for s in data["sources"]:
+        assert isinstance(s.get("boundary"), str) and len(s["boundary"].strip()) >= 6, (
+            f"{s['id']} 缺少非空 boundary"
+        )
+
+    # Fudan bands: code band_values == manifest model_values, tier L2, used_in_model False
+    for key, band in ps.SENSITIVITY_BANDS.items():
+        assert band.get("source_tier") == "L2" if key.startswith("b4p_fu_") else True, key
+        if key.startswith("b4p_fu_"):
+            assert band["band_values"] == by_id[key]["model_values"], (
+                f"复旦 band {key} 的 band_values 与 manifest model_values 不一致"
+            )
+            assert by_id[key]["source_tier"] == "L2" and by_id[key]["used_in_model"] is False
+
+    # Official 88.59 listed average is directly published, not derived
+    assert ps.OFFICIAL_PRICE_SCENARIOS["ccer_listed_2026_12_25"]["derived"] == ""
+    assert by_id["b4p_ccer_20261225_listed"]["derived"] == ""
+
+    # Calendar date validity across all manifest strings and code scenario strings
+    date_re = _re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
+    for src_label, blob in (
+        ("manifest", data["sources"]),
+        ("price_scenarios", [ps.OFFICIAL_PRICE_SCENARIOS, ps.SENSITIVITY_BANDS, ps.GEC_BY_VINTAGE]),
+    ):
+        for txt in _iter_strings(blob):
+            for m in date_re.finditer(txt):
+                y, mo, da = (int(x) for x in m.groups())
+                try:
+                    _dt.date(y, mo, da)
+                except ValueError as exc:
+                    raise AssertionError(f"{src_label} 含不存在的日历日期 {m.group(0)}") from exc
+            span_m = _re.search(r"(\d{4}-\d{2}-\d{2})\s*至\s*(\d{4}-\d{2}-\d{2})", txt)
+            if span_m:
+                assert span_m.group(1) <= span_m.group(2), f"{src_label} 起止日期倒置: {txt}"
+    for sub in ps.GEC_BY_VINTAGE.values():
+        mo_s = str(sub.get("month", ""))
+        mm = _re.fullmatch(r"(\d{4})-(\d{2})", mo_s)
+        if mm:
+            assert 1 <= int(mm.group(2)) <= 12, f"非法月份: {mo_s}"
+
+    # Pending CEA four values stay in trace-only manifest rows, never in dated scenario registry
+    cea25, cea26 = by_id["b4p_ceq_p_cea25"], by_id["b4p_ceq_p_cea26"]
+    cea27, cea28 = by_id["b4p_ceq_p_cea27"], by_id["b4p_ceq_p_cea28"]
+    assert cea25["model_values"]["alt_to_1225"] == 89.11 and cea26["value"] == 88.19
+    assert cea27["value"] == 90.37 and cea28["value"] == 91.29
+    for row in (cea25, cea26, cea27, cea28):
+        assert row["used_in_model"] is False and row["verification_status"] == "待核验"
+    off_vals = {v["value"] for v in ps.OFFICIAL_PRICE_SCENARIOS.values()}
+    assert not (off_vals & {89.11, 88.19, 90.37, 91.29}), "待核验 CEA 值严禁混入带日期情景库"
+    rt = (ROOT / "README.md").read_text(encoding="utf-8")
+    for anchor in (
+        "CEA 四值降级留痕说明",
+        "未入带日期情景库",
+        "b4p_ceq_p_cea25",
+        "89.11",
+        "88.19",
+        "90.37",
+        "91.29",
+    ):
+        assert anchor in rt, f"README 缺少 CEA 降级留痕说明锚点: {anchor}"
+
+    # Self-tests for scenario functions & parameter honouring
+    c1 = ps.ccer_offset_cost_yuan(10000.0, 500.0, 71.23)
+    assert abs(c1["unit_price_yuan_per_t"] - 71.23) < 1e-12 and abs(c1["offset_cost_yuan"] - 35615.0) < 1e-6
+    c2 = ps.ccer_offset_cost_yuan(10000.0, 500.0)
+    assert abs(c2["unit_price_yuan_per_t"] - 70.76) < 1e-12
+    c3 = ps.ccer_offset_cost_yuan(10000.0, 500.0, None, scenario_key="cea_vwap_2025")
+    assert abs(c3["unit_price_yuan_per_t"] - 62.36) < 1e-12
+    assert ps.gec_price_for_new_project("2025", 2025)["value"] == 5.57
+    assert ps.gec_price_for_new_project("2026-10", 2026)["value"] == 5.92
+
+
+def flat_map_g(d):
+    return {
+        f"{k}.{f}": sub[f] for k, sub in d.items() for f in ("value", "is_current_vintage", "source_tier")
+    }
+
+
+def flat_map_b(d):
+    out = {}
+    for k, sub in d.items():
+        out[f"{k}.source_tier"] = sub.get("source_tier", "")
+        for fk in ("low", "high", "mid", "approx", "points", "value"):
+            if fk in sub:
+                out[f"{k}.{fk}"] = sub[fk]
+        for bk, bv in (sub.get("band_values") or {}).items():
+            out[f"{k}.band_values.{bk}"] = bv
+    return out
+
+
+def flat_map_off(d):
+    return {
+        **{f"{k}.value": sub["value"] for k, sub in d.items()},
+        **{f"{k}.derived": sub.get("derived", "") for k, sub in d.items()},
+    }
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

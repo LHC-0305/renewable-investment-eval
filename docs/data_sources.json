@@ -26,7 +26,8 @@
         "year1_om_wan": 200.0,
         "year1_cfads_wan": 1800.0
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "首屏默认基准全部为演示参数与演示结果，非真实项目收益承诺；仅作方法演示，税后口径另见扩展模块。"
     },
     {
       "id": "after_tax_vs_pre_tax_boundary",
@@ -43,7 +44,8 @@
       "used_in_model": false,
       "evidence_note": "首屏基准衡量项目全投资税前回报（不扣企业所得税、不含债务杠杆现金流）；扩展模块折现对象含税后或资本金现金流，两者折现对象和税率/杠杆假设不同，IRR 与 NPV 不可混用直接比较（属本仓演示口径边界说明）。",
       "is_point_in_time": false,
-      "model_values": {}
+      "model_values": {},
+      "boundary": "仅区分税前主模型与税后/资本金扩展模块口径边界；禁止将税前 NPV/IRR 直接与税后口径混读。"
     },
     {
       "id": "hand_calc_npv_irr_example",
@@ -63,7 +65,8 @@
         "npv_at_10pct": 4.132231404958677,
         "irr": 0.13066238629153304
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "手算微缩验证例 [-100, 60, 60] 仅用于验证 NPV/IRR 求根公式正确性，不代表实际项目规模收益。"
     },
     {
       "id": "ndrc_2025_1656_re",
@@ -80,7 +83,8 @@
       "used_in_model": false,
       "evidence_note": "已在线核对国家发改委官方通知页 https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251226_1402666.html 与附件 PDF：通知正文落款日期为 2025 年 12 月 17 日（国家发展改革委、国家能源局联合落款），官网发布日期 2025-12-26；通知要求各地实施细则于 2026-03-01 前报国家发改委、国家能源局备案；规则正文附则第九十八条明确写明：“本规则自 2026 年 3 月 1 日起施行，有效期 5 年。”（2026-03-01 既是规则法定施行日，也是各地实施细则报备案的截止日期。）",
       "is_point_in_time": false,
-      "model_values": {}
+      "model_values": {},
+      "boundary": "仅作电力中长期市场制度演进背景引用，不提供任何默认电价数值输入，used_in_model=false。"
     },
     {
       "id": "external_green_cert_price_pending",
@@ -97,7 +101,8 @@
       "used_in_model": false,
       "evidence_note": "绿证单价属强时点型市场数据，本次未在官方交易平台原页核到特定日期成交价，按红线标待核验且不填具体价格、不进入基准收益模型；基准模型只使用内部明确标注的演示电价参数。",
       "is_point_in_time": false,
-      "model_values": {}
+      "model_values": {},
+      "boundary": "绿证外部单价未核官方原页，严禁作为基准绿证价格输入；模型默认绿证溢价仍为显式演示参数。"
     },
     {
       "id": "negative_result_npv_above_irr",
@@ -116,7 +121,8 @@
       "model_values": {
         "npv_at_15pct_wan": -2.4574669187145446
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "负结果仅用于证明 NPV 对折现率的单调性与资本成本约束，非基准情景收益预测。"
     },
     {
       "id": "negative_result_low_price_high_capex_preset",
@@ -146,7 +152,8 @@
         "project_dynamic_payback_years": null,
         "prob_npv_negative": null,
         "benchmark_json_mc_prob_npv_negative": 0.966
-      }
+      },
+      "boundary": "低电价高造价压力预设为演示负结果情景，用于揭示风险边界，不代表实际项目必然亏损。"
     },
     {
       "id": "cnesa_2025_10_epc_re",
@@ -177,7 +184,8 @@
         ],
         "sensitivity_src_sha256": "b0c38413e62d67174e3a1980b7fe8ee6c3eedea7a1ecfb1c3ed0e21ff849a6a6"
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "储能 EPC 月度中标均价区间仅作外部造价量级参照，禁止未经折算直接替代本项目单位 CAPEX 演示参数。"
     },
     {
       "id": "cnesa_2025_10_system_re",
@@ -199,7 +207,8 @@
         "sys_4h_high": 830.0,
         "sys_2h_mean": 576.7
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "储能系统设备中标均价不含全部 EPC 费用，不得与 EPC 总价混用或直接写入基准 CAPEX。"
     },
     {
       "id": "cesa_2024_epc_history_pending_re",
@@ -219,7 +228,8 @@
         "cesa_2024_weighted_yuan_per_wh": 1.175,
         "cesa_2024_4h_yuan_per_wh": 1.023
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "历史储能 EPC 均价为转载待核验口径，未核原始发布页，严禁进基准模型（used_in_model=false）。"
     },
     {
       "id": "bnef_2026_turnkey_forecast_re",
@@ -240,7 +250,8 @@
         "global_mean_usd_kwh": 109.0,
         "china_2036_4h_forecast_usd_kwh": 48.0
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "BNEF 交钥匙均价为外部机构测算/预测（含美元币种与中国口径限定），仅作背景参照不进基准 CAPEX。"
     },
     {
       "id": "nrel_atb_2025_bess_capex_re",
@@ -263,7 +274,8 @@
         "power_cost_2024_usd_kw": 361.34,
         "fom_pct": 0.04
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "NREL ATB 美国公用事业储能 CAPEX 口径与中国项目边界不同，仅作国际对标背景不进基准模型。"
     },
     {
       "id": "lazard_v11_lcos_2026_re",
@@ -286,7 +298,8 @@
         "lcos_2h_high_usd_mwh": 414,
         "charging_cost_assump_usd_kwh": 0.04
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "Lazard LCOS 为无补贴海外特定假设下平准化储能成本，假设口径与本仓不同，不作本项目 LCOS 基准值。"
     },
     {
       "id": "bnef_2026_lcos_78_usd_mwh_re",
@@ -307,7 +320,8 @@
         "yoy_decline_pct": 27,
         "year_basis": 2025
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "BNEF 全球 4h 基准 LCOS 为新闻稿口径汇总指标，币种与边界不同，仅作行业趋势背景参照。"
     },
     {
       "id": "cec_bess_efficiency_2025_repost_pending_re",
@@ -328,7 +342,8 @@
         "grid_side_comprehensive_eff_repost": 0.8221,
         "annual_cycles_repost": 299
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "储能效率与循环次数为统计转载待核验值，严禁替代默认效率演示参数（used_in_model=false）。"
     },
     {
       "id": "js_bess_station_revenue_case_2025_pending_re",
@@ -352,7 +367,8 @@
         "subsidy_old_cny_kwh": 0.5,
         "subsidy_new_cny_kwh": 0.3
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "单站收益结构为转载个案（含容量租赁/补贴等非通用项），严禁外推为通用储能收益模型参数。"
     },
     {
       "id": "js_2025_426_two_track_bg_re",
@@ -372,7 +388,8 @@
         "float_base_text": "工商业用户购电价格（平段）",
         "is_agency_tou_only": true
       },
-      "is_point_in_time": true
+      "is_point_in_time": true,
+      "boundary": "江苏分时规则仅作工商业购电侧背景说明，代理购电与零售合同两轨不可混作储能放电替代购电价。"
     },
     {
       "id": "ndrc_2025_136_bg_re",
@@ -392,7 +409,8 @@
         "is_user_side_tariff": false,
         "mechanism_price_policy": true
       },
-      "is_point_in_time": false
+      "is_point_in_time": false,
+      "boundary": "136 号文新能源上网电价市场化机制仅作制度背景，不提供具体结算电价数值输入（used_in_model=false）。"
     },
     {
       "id": "pv_iec61215_method",
@@ -2715,14 +2733,14 @@
       "verification_status": "已复核",
       "used_in_model": false,
       "is_point_in_time": true,
-      "evidence_note": "审核 CCER-13 可用；官方原页核到挂牌 88.59，全市场推算 88.95 标 derived。",
+      "evidence_note": "CCER-13 可用；官方原页直接公布挂牌均价 88.59（183,328 吨，非推算值故 derived 为空），全市场推算 88.95 另列 model_values.market_derived 标 derived。",
       "boundary": "挂牌均价、大宗推算与全市场推算分字段，不混作单一均价",
       "audit_pack": "carbon_price",
       "audit_ref": "CCER-13",
       "audit_grade": "可用",
       "price_kind": "挂牌均价",
       "source_tier": "L1",
-      "derived": "成交额/成交量",
+      "derived": "",
       "model_values": {
         "block_derived": 89.19,
         "market_derived": 88.95,
@@ -3066,7 +3084,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260602/a7e494c0ee274b839b9febc63b74d861/c.html",
-      "version_or_date": "2026-04-01 至 2026-04-31",
+      "version_or_date": "2026-04-01 至 2026-04-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3090,7 +3108,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260602/a7e494c0ee274b839b9febc63b74d861/c.html",
-      "version_or_date": "2026-04-01 至 2026-04-31",
+      "version_or_date": "2026-04-01 至 2026-04-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3114,7 +3132,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260602/a7e494c0ee274b839b9febc63b74d861/c.html",
-      "version_or_date": "2026-04-01 至 2026-04-31",
+      "version_or_date": "2026-04-01 至 2026-04-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3210,7 +3228,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260724/d35b8a39fb724572b3d3ce3cbed9d4e9/c.html",
-      "version_or_date": "2026-06-01 至 2026-06-31",
+      "version_or_date": "2026-06-01 至 2026-06-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3234,7 +3252,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260724/d35b8a39fb724572b3d3ce3cbed9d4e9/c.html",
-      "version_or_date": "2026-06-01 至 2026-06-31",
+      "version_or_date": "2026-06-01 至 2026-06-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3258,7 +3276,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20260724/d35b8a39fb724572b3d3ce3cbed9d4e9/c.html",
-      "version_or_date": "2026-06-01 至 2026-06-31",
+      "version_or_date": "2026-06-01 至 2026-06-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3426,7 +3444,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20261029/07750da8d7d641d0a50071cdccd3c7e5/c.html",
-      "version_or_date": "2026-09-01 至 2026-09-31",
+      "version_or_date": "2026-09-01 至 2026-09-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3450,7 +3468,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20261029/07750da8d7d641d0a50071cdccd3c7e5/c.html",
-      "version_or_date": "2026-09-01 至 2026-09-31",
+      "version_or_date": "2026-09-01 至 2026-09-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -3474,7 +3492,7 @@
       "unit": "元/个（= 元/MWh）",
       "source_org": "国家能源局",
       "url": "https://www.nea.gov.cn/20261029/07750da8d7d641d0a50071cdccd3c7e5/c.html",
-      "version_or_date": "2026-09-01 至 2026-09-31",
+      "version_or_date": "2026-09-01 至 2026-09-30",
       "license": "公开信息引用（仅限研究参考，注明来源机构）",
       "download_method": "手工核对公开网页/公告原页（或二手转引留痕），未整包批量抓取",
       "verification_status": "已复核",
@@ -4359,7 +4377,7 @@
       "audit_ref": "FU-01",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "low": 47.59,
@@ -4387,7 +4405,7 @@
       "audit_ref": "FU-03",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "m2026_07": 81.42,
@@ -4417,7 +4435,7 @@
       "audit_ref": "FU-04",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "rep2026_07": 87.59,
@@ -4447,7 +4465,7 @@
       "audit_ref": "FU-05",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "low": 85.72,
@@ -4475,7 +4493,7 @@
       "audit_ref": "FU-07",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "low": 87.33,
@@ -4503,7 +4521,7 @@
       "audit_ref": "FU-08",
       "audit_grade": "可用",
       "price_kind": "预期敏感性带",
-      "source_tier": "L1",
+      "source_tier": "L2",
       "derived": "",
       "model_values": {
         "low": 92.19,

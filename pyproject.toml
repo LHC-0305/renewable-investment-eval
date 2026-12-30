@@ -9,7 +9,7 @@ description = "新能源项目投资评价模型：全投资/资本金双口径�
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "numpy>=1.26,<3",
+    "numpy>=1.26,<2.7",
     "pandas>=2.1,<4",
     "streamlit>=1.40,<2",
     "plotly>=5.20,<7",

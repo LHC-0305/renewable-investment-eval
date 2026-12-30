@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_TEST_COUNT = 149
+EXPECTED_TEST_COUNT = 153
 
 
 class _MiniToml:
