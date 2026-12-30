@@ -1,3 +1,7 @@
+## [0.2] - 2026-12-30
+
+- 在 `renew_eval/config.py` 接入折现率与融资政策参数锚点、概念六分法、时点有效性校验与 WACC 输入护栏，新增 `docs/discount_parameter_registry.md` 与 manifest 折现政策条目及离线一致性守卫、测试断言；默认 `discount_rate=0.06` 与 `equity_discount_rate=0.08` 演示折现假设保持不变。
+
 ## v0.1.0 储能公开成本依据与国际对照锚点补充
 
 - 在 `renew_eval/sensitivity.py`（SHA-256：`25e64bb49f4925b96bbe9a66819e54795c119dba9fad822562175a5416cae2d7`）新增公开储能成本敏感性、二选一运维/补容口径、国际 CAPEX/LCOS 对照带、江苏单站收益结构示例与代理/零售两轨说明函数。默认 `PRESET_BESS_BASE` 参数与既有基准输出保持不变。

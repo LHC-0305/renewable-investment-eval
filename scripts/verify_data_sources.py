@@ -922,11 +922,195 @@ def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) 
     return readme_text[:nxt].rstrip() + "\n\n" + full_block + "\n" + readme_text[nxt:]
 
 
+def _lfpfin_load_module(mod_name: str):
+    import importlib
+    import sys
+
+    src_dir = str(ROOT / "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    return importlib.import_module(mod_name)
+
+
+def _lfpfin_scan_banned_tokens(text: str) -> None:
+    """扫描禁值/禁时段/计算器特征串；禁值以拼接构造避免源码自匹配。"""
+    banned_literals = [
+        "2.3%" + "/年",
+        "7" + "–" + "9/18" + "–" + "24",
+        "7" + "-" + "9/18" + "-" + "24",
+        "2" + "–" + "6/12" + "–" + "16",
+        "2" + "-" + "6/12" + "-" + "16",
+        "8" + "–" + "9%",
+        "8" + "-" + "9%",
+        "230" + "Ah",
+        "10" + "年至" + "70%",
+        "15" + "年末SOH" + "55.0%",
+    ]
+    for b in banned_literals:
+        assert b not in text, f"B6_BANNED_LITERAL_LEAK: 检出禁值/禁串片段 {b!r}"
+    import re
+
+    for pat in (r"(?<![\d.])45\.1(?!\d)", r"(?<![\d.])1\.5614(?!\d)"):
+        m = re.search(pat, text)
+        assert m is None, f"B6_BANNED_NUMBER_LEAK: 检出弃用独立数值 {m.group(0) if m else ''}"
+
+
+def _lfpfin_check_repo_texts_banned() -> None:
+    roots = [ROOT / "docs", ROOT / "src", ROOT / "scripts", ROOT / "tests", ROOT / "examples"]
+    for root in roots:
+        if not root.exists():
+            continue
+        for p in root.rglob("*"):
+            if not p.is_file() or "__pycache__" in p.parts or ".git" in p.parts:
+                continue
+            if p.suffix not in (".py", ".md", ".json"):
+                continue
+            try:
+                txt = p.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            _lfpfin_scan_banned_tokens(txt)
+    for name in ("README.md", "README.en.md", "CHANGELOG.md"):
+        p = ROOT / name
+        if p.exists():
+            _lfpfin_scan_banned_tokens(p.read_text(encoding="utf-8"))
+
+
+# --- 折现参数离线一致性守卫 ---
+
+
+def _check_finance_locks(data: dict) -> None:
+    """折现率与融资政策三方一致、护栏与默认参数锁定检查。"""
+    F = _lfpfin_load_module("renew_eval.config")
+    by_id = {s["id"]: s for s in data["sources"]}
+    readme = README_PATH.read_text(encoding="utf-8")
+    # 2) 折现率/融资政策三方一致与护栏
+    fin_ids = tuple(sid for sid in by_id if sid.startswith("fin_") or sid.startswith("std_fin_"))
+    F.validate_manifest_finance_entries(by_id, fin_ids)
+    lpr1 = by_id["fin_lpr_1y_300"]
+    lpr5 = by_id["fin_lpr_5y_plus_350"]
+    assert (
+        abs(lpr1["model_values"]["lpr_1y"] - 0.03) < 1e-12 and lpr1["model_values"]["as_of"] == "2026-12-21"
+    )
+    assert (
+        abs(lpr5["model_values"]["lpr_5y_plus"] - 0.035) < 1e-12
+        and lpr5["model_values"]["as_of"] == "2026-12-21"
+    )
+    assert F.FINANCE_TIME_ANCHORS["fin_lpr_1y_300"]["values"]["lpr_1y"] == lpr1["model_values"]["lpr_1y"]
+    assert (
+        F.FINANCE_TIME_ANCHORS["fin_lpr_5y_plus_350"]["values"]["lpr_5y_plus"]
+        == lpr5["model_values"]["lpr_5y_plus"]
+    )
+    assert (
+        F.FINANCE_TIME_ANCHORS["fin_lpr_1y_300"]["as_of"] == lpr1["model_values"]["as_of"]
+        and F.FINANCE_TIME_ANCHORS["fin_lpr_1y_300"]["as_of"] == "2026-12-21"
+    )
+    assert (
+        lpr1["model_values"]["time_value_label"] == "时点值、非长期常数"
+        and lpr1["model_values"]["validity_note"]
+    )
+
+    for k, item in F.FINANCE_TIME_ANCHORS.items():
+        m = by_id[k]["model_values"]
+        for vk, vv in item["values"].items():
+            assert m[vk] == vv, f"时点锚 {k} 字段 {vk} 与代码常量不一致"
+        assert m["as_of"] == item["as_of"] and m["validity_note"] == item["validity_note"]
+
+    m136 = by_id["fin_mechanism_doc_136"]["model_values"]
+    assert m136 == F.FINANCE_MECHANISMS["fin_mechanism_doc_136"]["model_values"]
+    assert (
+        m136["written_date_note"] == "2025 年 1 月印发（精确日待核）"
+        and m136["cutoff_date"] == "2025-06-01"
+        and m136["scenario_switch_enabled"] is False
+    )
+    m114 = by_id["fin_mechanism_doc_114"]["model_values"]
+    assert m114 == F.FINANCE_MECHANISMS["fin_mechanism_doc_114"]["model_values"]
+    assert m114["written_date"] == "2026-01-27" and m114["published_date"] == "2026-01-30"
+    assert (
+        m114["uniform_capacity_price_amount"] is None
+        and m114["scenario_switch_enabled"] is False
+        and m114["conversion_ratio_cap"] == 1.0
+    )
+
+    wacc_slot = by_id["fin_wacc_field_input_guard_slot"]["model_values"]
+    for wkey in ("wacc", "ic", "wacc_from_is", "wacc_from_policy_rate"):
+        assert wacc_slot.get(wkey) is None, f"WACC 护栏占位槽 {wkey} 必须保持 None，不得填入数值"
+
+    iea_mv = by_id["fin_iea_techno_econ_wacc_bands"]["model_values"]
+    assert (
+        (iea_mv["pv_onshore_wind_wacc_low"], iea_mv["pv_onshore_wind_wacc_high"])
+        == (0.04, 0.07)
+        == F.IEA_WACC_BANDS["pv_onshore_wind_wacc"]
+    )
+    assert (
+        (iea_mv["offshore_wind_wacc_low"], iea_mv["offshore_wind_wacc_high"])
+        == (0.05, 0.08)
+        == F.IEA_WACC_BANDS["offshore_wind_wacc"]
+    )
+    irena_mv = by_id["fin_irena_2024_global_wacc_band"]["model_values"]
+    assert (
+        (irena_mv["wacc_band_low_europe"], irena_mv["wacc_band_high_africa"])
+        == (0.038, 0.12)
+        == F.IRENA_2024_GLOBAL_WACC_BAND
+    )
+    active = F.active_wacc_sensitivity_bands()
+    assert 0.075 not in [v for pair in active.values() for v in pair], (
+        "IRENA 2016 历史对照值不得混入现行敏感性带"
+    )
+    assert (
+        by_id["fin_irena_2016_china_wacc_historical_only"]["model_values"]["china_2016_historical_wacc"]
+        == 0.075
+    )
+    for sid in ("fin_iea_china_point_wacc_pending", "fin_irena_china_point_wacc_pending"):
+        it = by_id[sid]
+        assert (
+            it["verification_status"] == "待核验"
+            and it["used_in_model"] is False
+            and it["model_values"]["wacc_point_value"] is None
+        )
+    for s in F.STANDARD_METADATA_REGISTRY:
+        sid = "std_fin_" + "".join(ch.lower() if ch.isalnum() else "_" for ch in s["standard_no"]).strip("_")
+        it = by_id[sid]
+        assert (
+            it["verification_status"] == "待核验"
+            and it["used_in_model"] is False
+            and it["model_values"]["param_value"] is None
+        )
+
+    assert F.SOCIAL_DISCOUNT_RATE_ENPV == 0.08 and F.SOCIAL_DISCOUNT_RATE_CONTEXT == "ENPV"
+    for tok in (
+        "2025—2026 年无全国统一商业新能源财务基准收益率常数",
+        "4%–7%",
+        "5%–8%",
+        "3.8%",
+        "12.0%",
+        "7.5%",
+        "时点值、非长期常数",
+        "2026-12-21",
+        "2026-11-02",
+        "2027-12-31",
+        "2026-01-27",
+        "2026-01-30",
+    ):
+        assert tok in readme, f"README 折现专节缺少 token: {tok}"
+
+    from dataclasses import fields as _dc_fields
+
+    cmod = _lfpfin_load_module("renew_eval.config")
+    fdefs = {f.name: f.default for f in _dc_fields(cmod.ProjectEvalConfig)}
+    assert (
+        abs(float(fdefs["discount_rate"]) - 0.06) < 1e-12
+        and abs(float(fdefs["equity_discount_rate"]) - 0.08) < 1e-12
+    ), "invest 默认演示折现率不得改动"
+    _lfpfin_check_repo_texts_banned()
+
+
 def check_all() -> str:
     """执行离线全量校验，返回标准通过摘要字符串。"""
     data = load_data()
     n_ver, n_demo, n_pend = validate_data(data)
     repo_extra_checks(data)
+    _check_finance_locks(data)
     readme = README_PATH.read_text(encoding="utf-8")
     expected_block = render_full_block(data)
     assert BEGIN in readme and END in readme, "README 缺少 DATA_SOURCE_TABLE 标记块"

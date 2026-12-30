@@ -24,6 +24,30 @@ def test_verify_data_sources_offline_check() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+    # 折现参数概念护栏、as_of 校验、默认演示值与模块文件数断言
+    from dataclasses import fields as _fields
+
+    from renew_eval.config import (
+        ProjectEvalConfig,
+        active_wacc_sensitivity_bands,
+        validate_discount_field,
+        validate_time_point_as_of,
+    )
+
+    _fmap = {f.name: f.default for f in _fields(ProjectEvalConfig)}
+    assert _fmap["discount_rate"] == 0.06 and _fmap["equity_discount_rate"] == 0.08
+    assert 0.075 not in [v for pair in active_wacc_sensitivity_bands().values() for v in pair]
+    for _bad in ("", None, "2026-02-30", "2026/12/21"):
+        with pytest.raises(ValueError):
+            validate_time_point_as_of(_bad)
+    for _sc, _v in (("lpr", 0.035), ("relending", 0.0125), ("social_discount_rate", 0.08)):
+        with pytest.raises(ValueError):
+            validate_discount_field("wacc", _v, source_concept=_sc)
+    _all_src = json.loads((ROOT / "docs" / "data_sources.json").read_text(encoding="utf-8"))["sources"]
+    for _it in _all_src:
+        if _it["verification_status"] == "待核验":
+            assert _it["used_in_model"] is False, f"待核验条目不得入模型: {_it['id']}"
+    assert len(list((ROOT / "renew_eval").glob("*.py"))) == 11
 
 
 def test_hand_calculated_npv_and_irr_match_engine() -> None:

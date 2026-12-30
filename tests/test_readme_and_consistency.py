@@ -62,7 +62,7 @@ def _norm_dep(s: str) -> str:
 def test_python310_toml_fallback_parser_matches_pyproject():
     txt = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     parsed = _MiniToml.loads(txt)
-    assert parsed["project"]["version"] == "0.1"
+    assert parsed["project"]["version"] == "0.2"
     assert len(parsed["project"]["dependencies"]) == 6
     assert parsed["project"]["requires-python"] == ">=3.10"
     if sys.version_info >= (3, 11):
@@ -103,7 +103,7 @@ def test_declared_dependencies_match_actual_third_party_imports():
     proj = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     py_deps = proj["project"]["dependencies"]
     assert {_norm_dep(d) for d in reqs} == {_norm_dep(d) for d in py_deps}
-    assert proj["project"]["version"] == "0.1" and len(py_deps) == 6
+    assert proj["project"]["version"] == "0.2" and len(py_deps) == 6
 
     stdlib = sys.stdlib_module_names
     local_pkg = "renew_eval"

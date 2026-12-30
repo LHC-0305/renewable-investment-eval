@@ -16,10 +16,19 @@ from .config import (
     default_pv_config,
     make_preset,
 )
-from .metrics import EvalResult, evaluate, irr_bisect, irr_vectorized, lcoe, lcos, npv, payback_period
+from .metrics import (
+    EvalResult,
+    evaluate,
+    irr_bisect,
+    irr_vectorized,
+    lcoe,
+    lcos,
+    npv,
+    payback_period,
+)
 from .montecarlo import MonteCarloResult, run_monte_carlo
 
-__version__ = "0.1"
+__version__ = "0.2"
 
 __all__ = [
     "__version__",
