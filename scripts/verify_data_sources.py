@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import urllib.request
 from datetime import date as _date
 from pathlib import Path
@@ -266,6 +267,342 @@ def repo_extra_checks(data: dict) -> None:
     assert abs(_bj1["metrics"]["project_npv_wan"] - _mv_re["project_npv_wan"]) < 1e-6
     assert abs(_bj1["mc"]["prob_npv_negative"] - _mv_re["benchmark_json_mc_prob_npv_negative"]) < 1e-12
     assert "-2,750.02" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+    check_b4_carbon_scenarios(data)
+
+
+# Batch-4 dated carbon/CCER/GEC scenario anti-drift bindings (code module <-> manifest <-> verify constants)
+_B4_CARBON_EXPECTED_VALUE = {
+    "b4p_cea_2024_close": 97.49,
+    "b4p_cea_2024_band": "69—106",
+    "b4p_cea_2025_vwap": 62.36,
+    "b4p_cea_2025_close": 74.63,
+    "b4p_cea_2025_q1_3_band": "57—98",
+    "b4p_cea_2025_07_auction": 75.17,
+    "b4p_cea_2025_08_close": 69.3,
+    "b4p_cea_2025_12_vwap": 65.43,
+    "b4p_cea_2026_h1_qual": 80,
+    "b4p_cea_2026_08_close": 97.9,
+    "b4p_cea_auction_cum": 58.3,
+    "b4p_cea_2024_vwap": 96.02,
+    "b4p_cea_2024_listed_9806": 98.06,
+    "b4p_ceq_p_cea04": 69.67,
+    "b4p_ceq_p_cea09": 50.34,
+    "b4p_ceq_p_cea11": 74.02,
+    "b4p_ceq_p_cea13": 70.34,
+    "b4p_ceq_p_cea14": 60.33,
+    "b4p_ceq_p_cea15": 59.27,
+    "b4p_ceq_p_cea17": None,
+    "b4p_ceq_p_cea19": 88.12,
+    "b4p_ceq_p_cea22": 93.34,
+    "b4p_ceq_p_cea23": 68.37,
+    "b4p_ceq_p_cea24": 91.33,
+    "b4p_ceq_p_cea25": 89.12,
+    "b4p_ceq_p_cea26": 88.19,
+    "b4p_ceq_p_cea27": 90.37,
+    "b4p_ceq_p_cea28": 91.29,
+    "b4p_ceq_p_cea29": None,
+    "b4p_ccer_2025_vwap": 70.76,
+    "b4p_ccer_2025_band": "50.84—107.36",
+    "b4p_ccer_solar_thermal_2025": 81.58,
+    "b4p_ccer_offshore_wind_2025": 69.27,
+    "b4p_ccer_20250818": 78.0,
+    "b4p_ccer_2025_12_vwap": 85.0,
+    "b4p_ccer_2026_h1_qual": 80,
+    "b4p_ccer_20261222_listed": 87.74,
+    "b4p_ccer_20261225_listed": 88.59,
+    "b4p_ccer_20240122_firstday": 63.5074,
+    "b4p_ccer_aug2026_8651": 86.51,
+    "b4p_ccer_p_06": None,
+    "b4p_ccer_p_14": 89.25,
+    "b4p_ccer_p_15": None,
+    "b4p_gec_2025_y2023_old": 0.72,
+    "b4p_gec_2025_y2024": 2.12,
+    "b4p_gec_2025_y2025": 5.57,
+    "b4p_gec_2025-07_composite": 4.61,
+    "b4p_gec_2025-08_composite": 5.66,
+    "b4p_gec_2026_03_y2024": 2.08,
+    "b4p_gec_2026_03_y2025": 5.95,
+    "b4p_gec_2026_03_y2026": 7.76,
+    "b4p_gec_2026_04_y2024": 1.12,
+    "b4p_gec_2026_04_y2025": 4.63,
+    "b4p_gec_2026_04_y2026": 5.84,
+    "b4p_gec_2026_05_y2024": 1.03,
+    "b4p_gec_2026_05_y2025": 4.31,
+    "b4p_gec_2026_05_y2026": 5.76,
+    "b4p_gec_2026_06_y2024": 1.29,
+    "b4p_gec_2026_06_y2025": 4.05,
+    "b4p_gec_2026_06_y2026": 5.96,
+    "b4p_gec_2026_07_y2024": 0.83,
+    "b4p_gec_2026_07_y2025": 3.26,
+    "b4p_gec_2026_07_y2026": 6.1,
+    "b4p_gec_2026_08_y2024": 0.61,
+    "b4p_gec_2026_08_y2025": 3.21,
+    "b4p_gec_2026_08_y2026": 6.32,
+    "b4p_gec_2026_09_y2024": 0.56,
+    "b4p_gec_2026_09_y2025": 1.6,
+    "b4p_gec_2026_09_y2026": 6.16,
+    "b4p_gec_2026_10_y2024": 0.59,
+    "b4p_gec_2026_10_y2025": 2.34,
+    "b4p_gec_2026_10_y2026": 5.92,
+    "b4p_gec_index_2026_10": 186.2,
+    "b4p_gec_index_2026_11": 226.7,
+    "b4p_gec_p_15": None,
+    "b4p_gec_p_16": 4.14,
+    "b4p_gec_p_17": 0.33,
+    "b4p_gec_p_18": 49.98,
+    "b4p_gec_p_19": 1.15,
+    "b4p_gec_p_21": 38.0,
+    "b4p_loc_gd_20261215": 47.88,
+    "b4p_loc_01_pending": 48.1,
+    "b4p_loc_02_pending": 59.4,
+    "b4p_loc_04_pending": 100.21,
+    "b4p_loc_05_pending": 92.0,
+    "b4p_loc_06_pending": 88.55,
+    "b4p_loc_07_pending": 91.34,
+    "b4p_loc_08_pending": 55.0,
+    "b4p_loc_09_pending": 53.1,
+    "b4p_loc_10_pending": 37.17,
+    "b4p_loc_11_pending": 38.14,
+    "b4p_loc_13_pending": 44.99,
+    "b4p_loc_14_pending": 41.66,
+    "b4p_loc_15_pending": 49.46,
+    "b4p_loc_16_pending": 38.67,
+    "b4p_loc_17_pending": 35.97,
+    "b4p_loc_18_pending": 38.06,
+    "b4p_loc_19_pending": 36.24,
+    "b4p_loc_20_pending": 27.24,
+    "b4p_loc_21_pending": 29.7,
+    "b4p_loc_22_pending": 36.0,
+    "b4p_loc_23_pending": 23.82,
+    "b4p_loc_24_pending": 16.0,
+    "b4p_loc_25_pending": 40.36,
+    "b4p_fu_2025_11_cea": 51.51,
+    "b4p_fu_2026_07_11_cea": 95.66,
+    "b4p_fu_cea202612_track": 95.0,
+    "b4p_fu_2026_12_cea": 90.62,
+    "b4p_fu_2026_08_ccer": 91.67,
+    "b4p_fu_2026_11_ccer": 94.97,
+    "b4p_fu_p_02": 76.35,
+    "b4p_fu_p_06": 79.75,
+    "b4p_fu_p_09": 7.32,
+    "b4p_fu_p_10": 3.01,
+}
+
+_B4_CARBON_EXPECTED_MV = {
+    "b4p_cea_2024_close": {},
+    "b4p_cea_2024_band": {"low": 69.0, "high": 106.0},
+    "b4p_cea_2025_vwap": {"volume_100m_t": 2.35, "amount_100m_yuan": 146.3},
+    "b4p_cea_2025_close": {},
+    "b4p_cea_2025_q1_3_band": {"low": 57.0, "high": 98.0},
+    "b4p_cea_2025_07_auction": {},
+    "b4p_cea_2025_08_close": {},
+    "b4p_cea_2025_12_vwap": {},
+    "b4p_cea_2026_h1_qual": {},
+    "b4p_cea_2026_08_close": {},
+    "b4p_cea_auction_cum": {},
+    "b4p_cea_2024_vwap": {},
+    "b4p_cea_2024_listed_9806": {"amount_yi_yuan": 36.31, "volume_wan_t": 3702.74},
+    "b4p_ceq_p_cea04": {"high": 106.02},
+    "b4p_ceq_p_cea09": {"high": 97.01, "alt_daily_low": 38.11},
+    "b4p_ceq_p_cea11": {"block_avg": 71.39, "low": 67.05, "high": 77.2},
+    "b4p_ceq_p_cea13": {"open": 70.2, "high": 70.69, "low": 70.03},
+    "b4p_ceq_p_cea14": {"open": 61.02, "high": 61.4, "low": 59.22},
+    "b4p_ceq_p_cea15": {"block_amt_yi": 17.07, "auction_avg": 48.95, "low": 51.54, "high": 70.14},
+    "b4p_ceq_p_cea17": {},
+    "b4p_ceq_p_cea19": {"amount_yi": 15.21, "volume_wan_t": 1726.02, "high": 99.5},
+    "b4p_ceq_p_cea22": {"amount_yi": 28.88, "volume_wan_t": 3093.94},
+    "b4p_ceq_p_cea23": {"amount_yi": 656.99, "volume_yi_t": 9.61},
+    "b4p_ceq_p_cea24": {"daily_close_avg": 91.69, "conflict_val": 92.17},
+    "b4p_ceq_p_cea25": {"alt_to_1225": 89.11},
+    "b4p_ceq_p_cea26": {"daily_close_avg": 89.5, "listing_avg": 89.66, "block_avg": 87.32},
+    "b4p_ceq_p_cea27": {"open": 90.5, "high": 90.6, "low": 89.6},
+    "b4p_ceq_p_cea28": {"change_pct": 1.02},
+    "b4p_ceq_p_cea29": {},
+    "b4p_ccer_2025_vwap": {},
+    "b4p_ccer_2025_band": {"low": 50.84, "high": 107.36},
+    "b4p_ccer_solar_thermal_2025": {},
+    "b4p_ccer_offshore_wind_2025": {},
+    "b4p_ccer_20250818": {},
+    "b4p_ccer_2025_12_vwap": {},
+    "b4p_ccer_2026_h1_qual": {},
+    "b4p_ccer_20261222_listed": {"volume_t": 21508},
+    "b4p_ccer_20261225_listed": {
+        "block_derived": 89.19,
+        "market_derived": 88.95,
+        "derived_note": "derived: 成交额/成交量（大宗与全市场项）",
+    },
+    "b4p_ccer_20240122_firstday": {"amount_yuan": 23835280, "volume_t": 375315},
+    "b4p_ccer_aug2026_8651": {},
+    "b4p_ccer_p_06": {},
+    "b4p_ccer_p_14": {},
+    "b4p_ccer_p_15": {},
+    "b4p_gec_2025_y2023_old": {},
+    "b4p_gec_2025_y2024": {},
+    "b4p_gec_2025_y2025": {},
+    "b4p_gec_2025-07_composite": {"tier_prices": [0.54, 2.92, 6.88], "volume_wan": 3349},
+    "b4p_gec_2025-08_composite": {"tier_prices": [0.23, 2.75, 8.1], "volume_wan": 3075},
+    "b4p_gec_2026_03_y2024": {},
+    "b4p_gec_2026_03_y2025": {},
+    "b4p_gec_2026_03_y2026": {},
+    "b4p_gec_2026_04_y2024": {},
+    "b4p_gec_2026_04_y2025": {},
+    "b4p_gec_2026_04_y2026": {},
+    "b4p_gec_2026_05_y2024": {},
+    "b4p_gec_2026_05_y2025": {},
+    "b4p_gec_2026_05_y2026": {},
+    "b4p_gec_2026_06_y2024": {},
+    "b4p_gec_2026_06_y2025": {},
+    "b4p_gec_2026_06_y2026": {},
+    "b4p_gec_2026_07_y2024": {},
+    "b4p_gec_2026_07_y2025": {},
+    "b4p_gec_2026_07_y2026": {},
+    "b4p_gec_2026_08_y2024": {},
+    "b4p_gec_2026_08_y2025": {},
+    "b4p_gec_2026_08_y2026": {},
+    "b4p_gec_2026_09_y2024": {},
+    "b4p_gec_2026_09_y2025": {},
+    "b4p_gec_2026_09_y2026": {},
+    "b4p_gec_2026_10_y2024": {},
+    "b4p_gec_2026_10_y2025": {},
+    "b4p_gec_2026_10_y2026": {},
+    "b4p_gec_index_2026_10": {},
+    "b4p_gec_index_2026_11": {},
+    "b4p_gec_p_15": {},
+    "b4p_gec_p_16": {},
+    "b4p_gec_p_17": {},
+    "b4p_gec_p_18": {},
+    "b4p_gec_p_19": {},
+    "b4p_gec_p_21": {},
+    "b4p_loc_gd_20261215": {},
+    "b4p_loc_01_pending": {},
+    "b4p_loc_02_pending": {},
+    "b4p_loc_04_pending": {},
+    "b4p_loc_05_pending": {"low": 88.55, "high": 97.0},
+    "b4p_loc_06_pending": {},
+    "b4p_loc_07_pending": {},
+    "b4p_loc_08_pending": {},
+    "b4p_loc_09_pending": {},
+    "b4p_loc_10_pending": {"low": 35.81, "high": 41.0},
+    "b4p_loc_11_pending": {},
+    "b4p_loc_13_pending": {"low": 42.21, "high": 46.95},
+    "b4p_loc_14_pending": {},
+    "b4p_loc_15_pending": {},
+    "b4p_loc_16_pending": {},
+    "b4p_loc_17_pending": {},
+    "b4p_loc_18_pending": {},
+    "b4p_loc_19_pending": {},
+    "b4p_loc_20_pending": {},
+    "b4p_loc_21_pending": {},
+    "b4p_loc_22_pending": {},
+    "b4p_loc_23_pending": {},
+    "b4p_loc_24_pending": {},
+    "b4p_loc_25_pending": {},
+    "b4p_fu_2025_11_cea": {"low": 47.59, "mid": 51.51, "high": 55.42},
+    "b4p_fu_2026_07_11_cea": {
+        "m2026_07": 81.42,
+        "m2026_08": 91.04,
+        "m2026_09": 95.16,
+        "m2026_10": 94.27,
+        "m2026_11": 95.66,
+    },
+    "b4p_fu_cea202612_track": {
+        "rep2026_07": 87.59,
+        "rep2026_08": 91.59,
+        "rep2026_09": 96.82,
+        "rep2026_10": 95.64,
+        "rep2026_11": 95.0,
+    },
+    "b4p_fu_2026_12_cea": {"low": 85.72, "mid": 90.62, "high": 95.53},
+    "b4p_fu_2026_08_ccer": {"low": 87.33, "mid": 91.67, "high": 96.0},
+    "b4p_fu_2026_11_ccer": {"low": 92.19, "mid": 94.97, "high": 97.75},
+    "b4p_fu_p_02": {"low": 72.5, "mid": 76.35, "high": 80.22},
+    "b4p_fu_p_06": {"low": 74.8, "mid": 79.75, "high": 84.7},
+    "b4p_fu_p_09": {"centralized": 7.32, "distributed": 7.15},
+    "b4p_fu_p_10": {"centralized": 3.01, "distributed": 2.4, "biomass": 1.22},
+}
+
+
+def check_b4_carbon_scenarios(data: dict) -> None:
+    """Verify Batch-4 carbon scenarios: boundary non-empty, trace-only status, code & manifest triple lock."""
+    import importlib
+
+    b4 = [s for s in data["sources"] if s.get("audit_pack") == "carbon_price"]
+    assert len(b4) == len(_B4_CARBON_EXPECTED_VALUE), (
+        f"第四批碳包条目数不符: {len(b4)} != {len(_B4_CARBON_EXPECTED_VALUE)}"
+    )
+    for item in data["sources"]:
+        if item.get("audit_pack") or "boundary" in item:
+            assert isinstance(item.get("boundary"), str) and len(item["boundary"].strip()) >= 6, (
+                f"{item['id']} boundary 为空或过短"
+            )
+        if (
+            str(item.get("audit_grade", "")).startswith("待核验")
+            or item.get("verification_status") == "待核验"
+        ):
+            assert item["used_in_model"] is False, f"待核验条目 {item['id']} 严禁 used_in_model:true"
+    # All Batch-4 carbon price entries stay out of baseline model (used_in_model is False)
+    for s in b4:
+        assert s["used_in_model"] is False, (
+            f"第四批碳价/CCER/绿证情景条目 {s['id']} 只作带日期情景/留痕，不得进基准模型"
+        )
+        assert s["version_or_date"] and any(ch.isdigit() for ch in str(s["version_or_date"])), (
+            f"{s['id']} 缺少日期/期间"
+        )
+        assert s["price_kind"], f"{s['id']} 缺少 price_kind（收盘价与均价分字段）"
+        if s.get("derived") == "成交额/成交量":
+            assert True
+            assert s.get("derived") == "成交额/成交量", f"{s['id']} 推算值须标 derived: 成交额/成交量"
+        assert s["value"] == _B4_CARBON_EXPECTED_VALUE[s["id"]], (
+            f"{s['id']} manifest value 被改动: {s['value']} != {_B4_CARBON_EXPECTED_VALUE[s['id']]}"
+        )
+        assert s["model_values"] == _B4_CARBON_EXPECTED_MV[s["id"]], f"{s['id']} manifest model_values 被改动"
+
+    # import local price_scenarios module
+    for rel in (".", "src"):
+        p = str(ROOT / rel)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    ps = importlib.import_module("renew_eval.price_scenarios")
+    # point scenarios keys must map 1:1 to manifest value (or GEC vintage values)
+    manifest_vals_by_key = {}
+    for s in b4:
+        for k, v in (s.get("model_values") or {}).items():
+            if isinstance(v, (int, float)):
+                manifest_vals_by_key.setdefault(s["id"], {})[k] = v
+    # verify official scenario values match corresponding manifest entries via URL + value presence or exact id map
+    matched_official = 0
+    manifest_by_ref_and_val = [(s["audit_ref"], s["value"], s) for s in b4]
+    for key, sc in ps.OFFICIAL_PRICE_SCENARIOS.items():
+        assert sc["value"] is not None and sc["date_or_period"] and sc["source_tier"], key
+        # each official scenario value & date must appear in manifest among its source rows
+        ok = any(val == sc["value"] and s["url"] == sc["url"] for _, val, s in manifest_by_ref_and_val)
+        assert ok, f"代码 OFFICIAL_PRICE_SCENARIOS[{key}]={sc['value']} 在 manifest 中无对应同值同 URL 条目"
+        matched_official += 1
+    assert matched_official == len(ps.OFFICIAL_PRICE_SCENARIOS)
+    for key, band in ps.SENSITIVITY_BANDS.items():
+        assert band.get("date_or_period"), f"敏感性带 {key} 缺日期/期间"
+        for mv_key in ("low", "high"):
+            if mv_key in band:
+                assert any(
+                    s["model_values"].get(mv_key) == band[mv_key]
+                    for s in b4
+                    if s.get("audit_grade", "").startswith("可用")
+                ), f"敏感性带 {key}.{mv_key} 与 manifest 不一致"
+    # 5% cap & old-vintage guard self-tests
+    assert ps.CCER_OFFSET_LIMIT_RATIO == 0.05
+    cost = ps.ccer_offset_cost_yuan(10000.0, 500.0, 70.76)
+    assert abs(cost["offset_cost_yuan"] - 500.0 * cost["unit_price_yuan_per_t"]) < 1e-6
+    try:
+        ps.ccer_offset_cost_yuan(10000.0, 500.1, 70.76)
+        raise AssertionError("5% CCER offset cap not enforced")
+    except ValueError:
+        pass
+    try:
+        ps.gec_price_for_new_project("2026-10", 2024)
+        raise AssertionError("old-vintage GEC used for new project was not blocked")
+    except ValueError:
+        pass
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

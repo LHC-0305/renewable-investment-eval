@@ -75,7 +75,7 @@ def test_python310_toml_fallback_parser_matches_pyproject():
 def test_core_package_never_imports_streamlit_and_public_docstrings_complete():
     pkg_dir = ROOT / "renew_eval"
     py_files = sorted(pkg_dir.glob("*.py"))
-    assert len(py_files) == 10
+    assert len(py_files) == 11
     missing_docs: list[str] = []
     for p in py_files:
         tree = ast.parse(p.read_text(encoding="utf-8"), filename=str(p))

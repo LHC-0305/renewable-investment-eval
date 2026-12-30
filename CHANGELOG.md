@@ -32,3 +32,8 @@
 - 龙卷风展示层统一排序与分组亲密性：新增 `sort_tornado_for_display`，README 表与图 3 同源同序（跨度降序、并列按标签升序），修复并列跨度下表图顺序可能不一致的问题；图 3 改为组内紧贴/组间留白布局（上条=高参数值、下条=低参数值），新增像素坐标几何断言测试锁定，测试模块含像素坐标几何断言锁定（当前全量 pytest 收集 149 项，以最新实跑收集数为准）。
 - 干净隔离虚拟环境实测（Python 3.11，仅安装 `requirements.txt` 的 6 项依赖，另补 `pytest` 用于跑测试，不安装项目包本身、无 `scipy`/`ruff`）：解析到前沿版本 `numpy 2.4.6 / pandas 3.1.2 / streamlit 1.69.0 / plotly 6.9.0 / matplotlib 3.11.2`，两个示例脚本、`--check`、真实 Streamlit HTTP 冒烟及全量 149 项测试全部通过。
 - 移除未被代码使用的 `scipy` 依赖，运行期第三方依赖收敛为 6 项（`numpy, pandas, streamlit, plotly, matplotlib, openpyxl`），并以 AST 测试反向验证声明依赖与真实 import 严格匹配。
+
+## 2026-12-30 对账容差一致性与外部情景参照库更新
+
+- 江苏单案例收益结构价差占比按 1,290/2,725 精确修正为 47.34%；LCOE/现金流桥接恒等式对账文案改为固定容差断言表述，消除跨 BLAS/NumPy 版本浮点尾数导致的字符串不一致。
+- 新增与碳核算仓完全同源的碳价/CCER/绿证带日期情景模块（`renew_eval/price_scenarios.py`），全部以 `used_in_model:false` 作外部情景与敏感性参照；CCER 抵销设 5% 上限守卫，旧年份绿证隔离防错。

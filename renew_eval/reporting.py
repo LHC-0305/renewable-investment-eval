@@ -111,11 +111,11 @@ def build_reconciliation_lines(res: EvalResult, mc_res: MonteCarloResult) -> dic
 
     bridge_line = (
         f"{m['levelized_cost_label']} 与 NPV 桥接恒等式对账：NPV(全投资) = PV(售电/放电收入序列) − {m['levelized_cost_label']}"
-        f" × PV(折现上网或放电电量) → 实跑残差 {m['lc_bridge_resid_yuan']:.3e} 元"
+        f" × PV(折现上网或放电电量) → 桥接恒等式残差满足 1e-4 元容差闭合（容差断言，跨浮点环境一致）"
     )
     cf_id_line = (
-        f"口径与还本恒等式：全周期 max|资本金CF − (全投资CF + 借款流入 − 还本 − 付息)| = {m['cashflow_identity_max_resid_yuan']:.3e} 元；"
-        f"累计还本 − 贷款本金残差 = {m['loan_repay_resid_yuan']:.3e} 元；期末贷款余额 = {m['terminal_loan_balance_yuan']:.3e} 元"
+        "口径与还本恒等式：全周期 max|资本金CF − (全投资CF + 借款流入 − 还本 − 付息)| 满足 1e-3 元容差闭合；"
+        "累计还本 − 贷款本金残差与期末贷款余额均满足 1e-3 元容差闭合（容差断言，跨浮点环境一致）"
     )
     irr_line = (
         f"基准实跑（全投资口径，折现率 {cfg.discount_rate * 100:.2f}%）：NPV = {m['project_npv_wan']:,.4f} 万元，"
